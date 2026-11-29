@@ -266,6 +266,18 @@ button{transition:transform .12s ease,opacity .12s}button:active{transform:scale
 .row .tog,input.tog{-webkit-appearance:none;appearance:none;width:51px;height:31px;min-height:31px;max-width:none;padding:0;margin:0;border:0;border-radius:999px;background:#39393D;position:relative;flex:none;cursor:pointer;transition:background .2s}
 .row .tog::after,input.tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:left .2s}
 .row .tog:checked,input.tog:checked{background:#30D158}.row .tog:checked::after,input.tog:checked::after{left:22px}
+
+.obq{font:800 30px var(--sf);line-height:1.1;margin:8px 0 6px}.obs{color:var(--mute);margin:0 0 18px;font-size:16px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pk{background:var(--card);border-radius:18px;padding:12px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:2px solid transparent;min-height:auto}
+.pk.on{border-color:var(--acc);background:rgba(166,242,13,.08)}.pk svg{width:78px;height:150px}.pk b{font-size:16px}.pk small{font-size:13px;color:var(--mute);font-weight:400;line-height:1.3}
+.opt{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px;text-align:left;border:2px solid transparent}
+.opt.on{border-color:var(--acc)}.opt b{display:block;font-size:17px}.opt small{display:block;color:var(--mute);font-size:14px;font-weight:400}
+.fld{display:block;margin-bottom:12px}.fld span{display:block;font-size:13px;color:var(--mute);margin:0 0 6px 4px;font-weight:600}.fld input{width:100%;background:var(--card);font-size:20px;padding:14px 16px;border-radius:14px;color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.fchips button{background:var(--card);border-radius:999px;padding:0 16px;min-height:42px;font-size:15px;border:2px solid transparent}.fchips button.on{border-color:var(--acc);color:var(--acc)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+#ob .wo-b{padding-top:6px}
 </style>
 </head>
 <body>
@@ -318,9 +330,15 @@ button{transition:transform .12s ease,opacity .12s}button:active{transform:scale
 </div>
 
 <div id="updToast" role="status"><span></span><button data-act="doupdate">Refresh</button><button data-act="updlater" aria-label="Dismiss">✕</button></div>
+<div class="wo" id="ob" role="dialog" aria-modal="true" aria-label="Set up Lift Plan">
+ <div class="wo-h"><button data-act="obback" aria-label="Back" id="obBackBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="segs" id="obSegs" style="flex:1;padding:0 12px"></div><button data-act="obskip" id="obSkip" style="width:auto;padding:0 14px;border-radius:999px;font-size:15px;color:var(--mute)">Skip</button></div>
+ <div class="wo-b" id="obBody"></div>
+ <div class="dock"><div class="dock-in"><button class="cta" data-act="obnext" id="obNext" style="margin:0">Continue</button></div></div>
+</div>
 <div id="toast" role="status"><span></span></div>
 <div class="sheet" id="sheet"><div id="sheetIn"></div></div>
 <input type="file" id="photoIn" accept="image/*" class="hide">
+<input type="file" id="bkIn" accept="application/json,.json" class="hide">
 <input type="file" id="labelIn" accept="image/*" capture="environment" class="hide">
 
 <script>
@@ -385,16 +403,19 @@ const P=k=>{const[a,b,c]=k.split("-").map(Number);return new Date(a,b-1,c)};
 const add=(k,n)=>{const d=P(k);d.setDate(d.getDate()+n);return K(d)};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let TODAY=K(new Date());
-const DEF={days:[1,2,3,5,6],start:"17:30",age:20,ft:6,inch:4,lb:190,goal:"lean",cardio:true,threshold:2,sound:true,voice:true,wake:true,restScale:1,shortcut:"Rest Timer"};
+const DEF={days:[1,2,3,5,6],start:"17:30",age:20,ft:5,inch:10,lb:170,sex:"m",goal:"lean",adj:null,act:1.55,protF:1,gym:"Planet Fitness",city:"",pf:true,cardio:true,threshold:2,sound:true,voice:true,wake:true,restScale:1,shortcut:"Rest Timer"};
 let S={settings:{...DEF},days:{},moves:{},processed:{},notes:[],startK:TODAY,best:0};
 let PH={};
 try{const raw=localStorage.getItem("liftplan");if(raw){const o=JSON.parse(raw);S={...S,...o,settings:{...DEF,...(o.settings||{})}}}}catch(e){}
 try{PH=JSON.parse(localStorage.getItem("liftplan-ph")||"{}")||{}}catch(e){}
+const HAD_DATA=(()=>{try{return !!localStorage.getItem("liftplan")}catch(e){return false}})();
+if(HAD_DATA&&!S.onboarded&&!S.profile){const st=S.settings;if(!localStorage.getItem("liftplan").includes('"ft"')){st.ft=6;st.inch=4;st.lb=190}if(!st.city)st.city="Elk River, MN"}
 if(!S.food||typeof S.food!=="object")S.food={};if(!Array.isArray(S.myFoods))S.myFoods=[];
 const dirty={meta:false,months:new Set(),ph:new Set()};
 let db=null,uid=null,flushT=null,flushing=false;
 function save(k){
   try{localStorage.setItem("liftplan",JSON.stringify(S))}catch(e){}
+  if(typeof idbSave==="function")idbSave();
   if(k)dirty.months.add("m"+k.slice(0,7));else dirty.meta=true;
   clearTimeout(flushT);flushT=setTimeout(flush,1500);
 }
@@ -402,7 +423,7 @@ async function flush(){
   if(!db||!uid||flushing)return;flushing=true;
   try{
     const col=db.collection("data/users/"+uid);
-    if(dirty.meta){dirty.meta=false;await col.doc("meta").set({settings:S.settings,moves:S.moves,processed:S.processed,notes:S.notes.slice(-20),startK:S.startK,best:S.best,myFoods:S.myFoods.slice(0,150),at:Date.now()})}
+    if(dirty.meta){dirty.meta=false;await col.doc("meta").set({settings:S.settings,moves:S.moves,processed:S.processed,notes:S.notes.slice(-20),startK:S.startK,best:S.best,profile:S.profile||null,onboarded:!!S.onboarded,lastBackup:S.lastBackup||0,myFoods:S.myFoods.slice(0,150),at:Date.now()})}
     for(const m of [...dirty.months]){dirty.months.delete(m);const days={},food={};for(const k in S.days)if("m"+k.slice(0,7)===m)days[k]=S.days[k];for(const k in S.food)if("m"+k.slice(0,7)===m)food[k]=S.food[k];await col.doc(m).set({days,food})}
     for(const id of [...dirty.ph]){dirty.ph.delete(id);if(PH[id])await col.doc("ph-"+id).set({u:PH[id]});else await col.doc("ph-"+id).delete()}
     setSync("Synced to your Claude account");
@@ -498,8 +519,8 @@ function suggest(id){
 }
 function targets(){
   const s=S.settings,cm=(s.ft*12+ +s.inch)*2.54,kg=s.lb*.4536;
-  const tdee=(10*kg+6.25*cm-5*s.age+5)*1.55,adj={lean:250,recomp:0,cut:-400}[s.goal];
-  const kcal=Math.round((tdee+adj)/50)*50,prot=Math.round(s.lb),fat=Math.round(s.lb*.35);
+  const tdee=(10*kg+6.25*cm-5*s.age+(s.sex==="f"?-161:5))*(+s.act||1.55),adj=(s.adj!==null&&s.adj!==undefined&&s.adj!=="")?+s.adj:{lean:250,recomp:0,cut:-400}[s.goal];
+  const kcal=Math.round((tdee+adj)/50)*50,prot=Math.round(s.lb*(+s.protF||1)),fat=Math.round(s.lb*(s.sex==="f"?.4:.35));
   return{kcal,prot,fat,carb:Math.max(0,Math.round((kcal-prot*4-fat*9)/4)),water:Math.round(s.lb*.6),steps:s.goal==="cut"?10:8};
 }
 const fmtT=m=>{let h=Math.floor(m/60)%24,mm=Math.round(m%60);const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+pad(mm)+" "+ap};
@@ -533,7 +554,7 @@ function renderToday(){
   const sid=sessionFor(TODAY),st=status(TODAY),T=targets(),d=S.days[TODAY],now=new Date(),fs=sumFood(foodDay(TODAY));
   const dn=countDone(d),tot=sid?totalSets(sid):0,ws=weekStart(TODAY);
   let wkDone=0,wkPlan=0;for(let i=0;i<7;i++){const k=add(ws,i);if(sessionFor(k)){wkPlan++;if(status(k)==="done")wkDone++}}
-  let h=`<div class="top"><div><div class="eyebrow">${now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</div><h1>Summary</h1></div><a class="pillbtn" href="#history" aria-label="Streak">${flame}<span class="rnd">${streak()}</span></a></div>`;
+  let h=`<div class="top"><div><div class="eyebrow">${now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</div><h1>${S.profile&&S.profile.name?esc(S.profile.name.split(" ")[0]):"Summary"}</h1></div><a class="pillbtn" href="#history" aria-label="Streak">${flame}<span class="rnd">${streak()}</span></a></div>`;
   const tr=sid&&st!=="skipped"?{p:dn/tot,v:dn,g:tot,u:"SETS"}:{p:wkPlan?wkDone/wkPlan:0,v:wkDone,g:wkPlan,u:"THIS WK"};
   h+=`<div class="card"><div class="act">${ring3([{p:fs.cal/T.kcal,c:RED},{p:fs.p/T.prot,c:GRN},{p:tr.p,c:CYN}])}
    <div class="leg"><div><span style="color:${RED}">Calories</span><b>${Math.round(fs.cal).toLocaleString()}<small style="color:${RED}">/${T.kcal.toLocaleString()}</small></b></div>
@@ -593,7 +614,7 @@ function renderWO(){
    <div class="sets"><div class="set hd"><span>Set</span><span>Last time</span><span>Today</span><span></span></div>
    ${Array.from({length:e.sets},(_,j)=>{const s=a[j],l=L&&L.sets[j];return`<div class="set ${s&&s.done?"dn":j===cj?"cur":""}"><span>${j+1}</span><span class="mute">${l?(e.noW?"":l.w+" × ")+l.r:"—"}</span><span>${s&&s.done?(e.noW?"":s.w+" × ")+s.r:j===cj?"Now":""}</span><span class="ck">${s&&s.done?`<svg viewBox="0 0 24 24"><use href="#i-chk"/></svg>`:""}</span></div>`}).join("")}</div>
    <details class="how" open><summary>How to do it</summary><ol>${e.how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
-   <p class="sm" style="margin:0 0 12px"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent("Planet Fitness "+e.m.split(/[,+]/)[0].trim()+" how to use")}">Watch Planet Fitness tutorial ↗</a></p></details>
+   <p class="sm" style="margin:0 0 12px"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent((S.settings.pf?"Planet Fitness ":"")+e.m.split(/[,+]/)[0].trim()+" how to use")}">Watch ${S.settings.pf?"Planet Fitness ":""}tutorial ↗</a></p></details>
    <div class="how"><div class="row" style="border:0"><span class="sm">Machine taken?</span><b class="sm">${esc(e.alt)}</b></div></div>
    ${W.i===list.length-1&&S.settings.cardio&&SESS[sid].cardio?`<div class="how"><div class="row" style="border:0"><span class="sm">Then finish with</span><b class="sm">${SESS[sid].cardio} min incline walk</b></div></div>`:""}`;
   $("#stW").classList.toggle("hide",!!e.noW);$(".steps").style.gridTemplateColumns=e.noW?"1fr":"1fr 1fr";
@@ -678,7 +699,7 @@ function openDetail(id,i){
    <h2 style="margin-top:14px">${esc(e.n)}</h2><p class="mute sm" style="margin:4px 0 0">${esc(e.m)} · ${e.sets} × ${e.lo}–${e.hi}</p>
    <div class="hero-g" style="grid-template-columns:minmax(0,1fr) 130px;margin-top:6px"><div class="chips">${e.p.map(x=>`<span class="chip p">${x}</span>`).join("")}${e.s.map(x=>`<span class="chip">${x}</span>`).join("")}</div><div class="body">${bodyMap(e.p,e.s)}</div></div>
    <h3 style="margin-top:12px">How to do it</h3><ol style="padding-left:20px;margin:8px 0">${e.how.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join("")}</ol>
-   <p class="sm"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent("Planet Fitness "+e.m.split(/[,+]/)[0].trim()+" how to use")}">Watch Planet Fitness tutorial ↗</a></p>
+   <p class="sm"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent((S.settings.pf?"Planet Fitness ":"")+e.m.split(/[,+]/)[0].trim()+" how to use")}">Watch ${S.settings.pf?"Planet Fitness ":""}tutorial ↗</a></p>
    <p class="sm mute">Machine taken? Do: <b style="color:var(--ink)">${esc(e.alt)}</b></p>
    ${sessionFor(TODAY)&&status(TODAY)!=="skipped"?`<button class="cta" data-act="startat" data-i="${i}">Start here</button>`:""}`);
 }
@@ -922,7 +943,7 @@ document.addEventListener("change",ev=>{if(ev.target.id==="pxSel"){PX=ev.target.
 document.addEventListener("input",ev=>{if(ev.target.id==="fq"){FQ=ev.target.value;renderFoodList()}});
 
 /* ---------- update checker ---------- */
-const APP_V="2026.11.29-8";let NEWV=null;
+const APP_V="2026.11.29-9";let NEWV=null;
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
@@ -930,6 +951,105 @@ async function checkUpdate(){
 }
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,10*60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
+
+/* ---------- onboarding ---------- */
+const SHARE_URL="https://dsogh.github.io/workout/";
+const NOWB={skinny:{l:"Skinny",d:"Thin, hard to gain weight",sh:14,w:10.5,a:3,lg:5,b:0},avg:{l:"Average",d:"Normal build, not much muscle",sh:16,w:12.5,a:3.8,lg:6,b:0},soft:{l:"A bit soft",d:"Some extra fat around the middle",sh:16.5,w:15,a:4.3,lg:6.5,b:2.5},heavy:{l:"Heavier",d:"Want to lose a good amount of fat",sh:18,w:18.5,a:5.2,lg:8,b:5}};
+const GOALB={lean:{l:"Lean & toned",d:"Visible abs, slim, defined",sh:15.5,w:11,a:3.8,lg:5.5,ab:1},athletic:{l:"Athletic V-taper",d:"Wide chest, shoulders and back, lean waist",sh:20,w:11,a:5,lg:6.5,ab:1},muscular:{l:"Big & muscular",d:"Lots of size everywhere",sh:22.5,w:13,a:6.5,lg:8,ab:1},strong:{l:"Strong & powerful",d:"Thick, strong, less focus on abs",sh:21,w:16,a:6.5,lg:9,ab:0}};
+const FOCUS=[["Chest",["Chest","Upper chest"]],["Back",["Lats","Mid back"]],["Shoulders",["Front delts","Side delts","Rear delts"]],["Arms",["Biceps","Triceps","Brachialis"]],["Abs",["Abs","Obliques"]],["Legs",["Quads","Hamstrings","Calves"]],["Glutes",["Glutes"]]];
+function figure(o,on){const c=on?"var(--acc)":"#4A4A4E",x=30,b=o.b||0,lw=Math.max(o.lg,o.w-1.5);
+  return`<svg viewBox="0 0 60 120" aria-hidden="true"><circle cx="30" cy="11" r="6.5" fill="${c}"/><rect x="27" y="16" width="6" height="6" rx="2" fill="${c}"/>
+   <path d="M${x-o.sh} 23 L${x+o.sh} 23 Q${x+o.sh+1.5} 29 ${x+o.sh-3} 36 Q${x+o.w+b} 47 ${x+o.w} 60 L${x-o.w} 60 Q${x-o.w-b} 47 ${x-o.sh+3} 36 Q${x-o.sh-1.5} 29 ${x-o.sh} 23Z" fill="${c}"/>
+   <rect x="${x-o.sh-o.a+.5}" y="24" width="${o.a}" height="36" rx="${o.a/2}" fill="${c}"/><rect x="${x+o.sh-.5}" y="24" width="${o.a}" height="36" rx="${o.a/2}" fill="${c}"/>
+   <rect x="${x-o.w+.3}" y="58" width="${lw}" height="56" rx="${lw/2.4}" fill="${c}"/><rect x="${x+o.w-.3-lw}" y="58" width="${lw}" height="56" rx="${lw/2.4}" fill="${c}"/>
+   ${o.ab?`<g stroke="#000" stroke-opacity=".35" stroke-width=".9" stroke-linecap="round"><path d="M30 39v17M26 43h8M26 48h8M26 53h8"/></g>`:""}</svg>`}
+let OB=null;
+function obInit(){const s=S.settings,p=S.profile||{};return{step:0,name:p.name||"",sex:s.sex||"m",age:s.age,ft:s.ft,inch:s.inch,lb:s.lb,now:p.now||"",goalB:p.goalB||"",focus:p.focus||[],days:[...s.days],exp:p.exp||"",bw:p.bw||"",br:p.br||"",start:s.start,gym:s.gym||"Planet Fitness",city:s.city||"",pf:s.pf!==false,cardio:s.cardio!==false}}
+function openOB(){OB=obInit();$("#ob").classList.add("show");document.body.style.overflow="hidden";renderOB()}
+function closeOB(){$("#ob").classList.remove("show");document.body.style.overflow=""}
+const OBN=8;
+function obPlan(o){
+  const heavyish=o.now==="soft"||o.now==="heavy";let goal,adj,protF=1;
+  if(heavyish){goal="cut";adj=o.now==="heavy"?-500:-400;if(o.now==="heavy")protF=.85}
+  else if(o.goalB==="lean"){goal=o.now==="skinny"?"lean":"recomp";adj=o.now==="skinny"?200:0}
+  else if(o.goalB==="athletic"){goal="lean";adj=o.now==="skinny"?300:250}
+  else{goal="lean";adj=o.now==="skinny"?400:350}
+  const act={3:1.45,4:1.5,5:1.55}[Math.max(3,Math.min(5,o.days.length))];
+  return{goal,adj,protF,act}}
+function obValid(){const o=OB;switch(o.step){case 1:return o.age>=13&&o.age<=90&&o.ft>=4&&o.ft<=7&&o.inch>=0&&o.inch<12&&o.lb>=80&&o.lb<=450;case 2:return!!o.now;case 3:return!!o.goalB;case 5:return o.days.length>=3&&!!o.exp;default:return true}}
+function renderOB(){
+  const o=OB,el=$("#obBody");$("#obSegs").innerHTML=Array.from({length:OBN},(_,i)=>`<i class="${i<o.step?"on":i===o.step?"cur":""}"></i>`).join("");
+  $("#obBackBtn").style.visibility=o.step?"visible":"hidden";$("#obSkip").style.visibility=o.step<OBN-1&&(S.onboarded||HAD_DATA)?"visible":"hidden";
+  let h="";
+  if(o.step===0)h=`<div style="display:flex;justify-content:center;padding-top:10px">${ring3([{p:.75,c:RED},{p:.6,c:GRN},{p:.85,c:CYN}],150,16,4)}</div>
+    <div class="obq" style="text-align:center;margin-top:22px">Let's build your plan</div><p class="obs" style="text-align:center">A few quick questions, then Lift Plan works out your workouts, calories and protein.</p>
+    <label class="fld"><span>What should we call you?</span><input id="ob-name" value="${esc(o.name)}" placeholder="First name" autocomplete="given-name" maxlength="30"></label>`;
+  if(o.step===1)h=`<div class="obq">About you</div><p class="obs">Used to work out your calories.</p>
+    <div class="seg" style="margin:0 0 14px">${[["m","Male"],["f","Female"]].map(([v,l])=>`<button data-act="obset" data-k="sex" data-v="${v}" class="${o.sex===v?"on":""}">${l}</button>`).join("")}</div>
+    <label class="fld"><span>Age</span><input id="ob-age" inputmode="numeric" value="${esc(o.age)}"></label>
+    <div class="two"><label class="fld"><span>Height (ft)</span><input id="ob-ft" inputmode="numeric" value="${esc(o.ft)}"></label><label class="fld"><span>Height (in)</span><input id="ob-inch" inputmode="numeric" value="${esc(o.inch)}"></label></div>
+    <label class="fld"><span>Weight (lb)</span><input id="ob-lb" inputmode="decimal" value="${esc(o.lb)}"></label>`;
+  if(o.step===2)h=`<div class="obq">Where are you now?</div><p class="obs">Pick the body closest to yours today.</p><div class="pick">${Object.entries(NOWB).map(([k,v])=>`<button class="pk ${o.now===k?"on":""}" data-act="obset" data-k="now" data-v="${k}">${figure(v,o.now===k)}<b>${v.l}</b><small>${v.d}</small></button>`).join("")}</div>`;
+  if(o.step===3)h=`<div class="obq">What physique do you want?</div><p class="obs">This sets your calories and which muscles get extra work.</p><div class="pick">${Object.entries(GOALB).map(([k,v])=>`<button class="pk ${o.goalB===k?"on":""}" data-act="obset" data-k="goalB" data-v="${k}">${figure(v,o.goalB===k)}<b>${v.l}</b><small>${v.d}</small></button>`).join("")}</div>`;
+  if(o.step===4){const mus=FOCUS.filter(f=>o.focus.includes(f[0])).flatMap(f=>f[1]);
+    h=`<div class="obq">Anything to focus on?</div><p class="obs">Pick as many as you like. These muscles get an extra set each time you train them.</p>
+    <div class="fchips">${FOCUS.map(([n])=>`<button data-act="obfocus" data-v="${n}" class="${o.focus.includes(n)?"on":""}">${n}</button>`).join("")}</div>
+    <div class="card body" style="padding:10px 30px">${bodyMap(mus,[])}</div>`}
+  if(o.step===5)h=`<div class="obq">How do you want to train?</div><p class="obs">Pick 3–5 days. You can change this anytime.</p>
+    <div class="days" style="margin-bottom:14px">${[1,2,3,4,5,6,0].map(d=>`<button data-act="obday" data-d="${d}" class="${o.days.includes(d)?"on":""}">${WD[d].slice(0,2)}</button>`).join("")}</div>
+    <p class="sm mute" style="margin:-6px 4px 16px">${o.days.length} days: ${ROT[Math.max(3,Math.min(5,o.days.length))].map(x=>SESS[x].short).join(" → ")}</p>
+    <label class="fld"><span>Usual workout time</span><input id="ob-start" type="time" value="${esc(o.start)}"></label>
+    <div class="sm mute" style="font-weight:600;margin:6px 4px 8px">Lifting experience</div>
+    ${[["new","New","Less than 6 months, or it's been a while"],["some","Some","6 months – 2 years"],["exp","Experienced","2+ years of steady training"]].map(([v,l,d])=>`<button class="opt ${o.exp===v?"on":""}" data-act="obset" data-k="exp" data-v="${v}"><span><b>${l}</b><small>${d}</small></span></button>`).join("")}
+    <div class="sm mute" style="font-weight:600;margin:12px 4px 8px">Bench press (optional): best recent set</div>
+    <div class="two"><label class="fld"><span>Weight (lb)</span><input id="ob-bw" inputmode="numeric" value="${esc(o.bw)}" placeholder="e.g. 135"></label><label class="fld"><span>Reps</span><input id="ob-br" inputmode="numeric" value="${esc(o.br)}" placeholder="e.g. 5"></label></div>`;
+  if(o.step===6)h=`<div class="obq">Where do you work out?</div><p class="obs">So exercises match your gym's equipment.</p>
+    <button class="opt ${o.pf?"on":""}" data-act="obset" data-k="pf" data-v="1"><span><b>Planet Fitness</b><small>Smith machines, cables, dumbbells, machines</small></span></button>
+    <button class="opt ${o.pf?"":"on"}" data-act="obset" data-k="pf" data-v="0"><span><b>Another gym</b><small>The same plan works at most gyms</small></span></button>
+    ${o.pf?"":`<label class="fld"><span>Gym name</span><input id="ob-gym" value="${esc(o.gym==="Planet Fitness"?"":o.gym)}" placeholder="e.g. Anytime Fitness"></label>`}
+    <label class="fld"><span>City</span><input id="ob-city" value="${esc(o.city)}" placeholder="e.g. Elk River, MN"></label>
+    <div class="sm mute" style="font-weight:600;margin:12px 4px 8px">Cardio</div>
+    <div class="seg" style="margin:0">${[[1,"Add short cardio"],[0,"Lifting only"]].map(([v,l])=>`<button data-act="obset" data-k="cardio" data-v="${v}" class="${(o.cardio?1:0)===v?"on":""}">${l}</button>`).join("")}</div>`;
+  if(o.step===7){const pl=obPlan(o),tmp={...S.settings,sex:o.sex,age:o.age,ft:o.ft,inch:o.inch,lb:o.lb,...pl},keep=S.settings;S.settings=tmp;const T=targets();S.settings=keep;
+    const pace=pl.adj*7/3500,gb=GOALB[o.goalB],n=Math.max(3,Math.min(5,o.days.length));
+    h=`<div class="obq">${o.name?esc(o.name.split(" ")[0])+", here's":"Here's"} your plan</div><p class="obs">${gb.l}${o.focus.length?" · extra work on "+o.focus.join(", ").toLowerCase():""}.</p>
+    <div class="card"><div class="act">${ring3([{p:1,c:RED},{p:1,c:GRN},{p:1,c:CYN}],120,13,3)}<div class="leg"><div><span style="color:${RED}">Daily calories</span><b>${T.kcal.toLocaleString()}</b></div><div><span style="color:${GRN}">Protein</span><b>${T.prot}<small style="color:${GRN}">G</small></b></div><div><span style="color:${CYN}">Workouts</span><b>${n}<small style="color:${CYN}">/WEEK</small></b></div></div></div></div>
+    <div class="res"><div class="tile"><span style="color:${CYN}">Carbs</span><b>${T.carb}<small> g</small></b></div><div class="tile"><span style="color:${ORG}">Fat</span><b>${T.fat}<small> g</small></b></div>
+    <div class="tile"><span style="color:${GRN}">Goal</span><b style="font-size:20px">${pl.goal==="cut"?"Lose fat":pl.goal==="recomp"?"Recomp":"Build muscle"}</b><small>${pace>0?`gain ~${pace.toFixed(1)} lb/week`:pace<0?`lose ~${Math.abs(pace).toFixed(1)} lb/week`:"hold weight, build muscle"}</small></div>
+    <div class="tile"><span style="color:${RED}">Split</span><b style="font-size:20px">${n} days</b><small>${ROT[n].map(x=>SESS[x].short).join(" · ")}</small></div></div>
+    <p class="sm mute" style="margin:0 4px">Starting weights are matched to your experience${o.bw?" and bench":""}, and they go up automatically as you get stronger. Everything is saved on this phone, and you can change it anytime in You.</p>`}
+  el.innerHTML=h;el.scrollTop=0;
+  $("#obNext").textContent=o.step===0?"Get started":o.step===OBN-1?"Start training":"Continue";
+  $("#obNext").style.opacity=obValid()?1:.4;
+}
+function obRead(){const o=OB,g=id=>{const e=$("#"+id);return e?e.value.trim():null},n=(id,k)=>{const v=g(id);if(v!==null&&v!=="")o[k]=+v};
+  if(g("ob-name")!==null)o.name=g("ob-name").slice(0,30);n("ob-age","age");n("ob-ft","ft");n("ob-inch","inch");n("ob-lb","lb");
+  if(g("ob-start"))o.start=g("ob-start");if(g("ob-bw")!==null)o.bw=g("ob-bw").replace(/\D/g,"").slice(0,3);if(g("ob-br")!==null)o.br=g("ob-br").replace(/\D/g,"").slice(0,2);
+  if(g("ob-gym")!==null)o.gym=g("ob-gym").slice(0,40);if(g("ob-city")!==null)o.city=g("ob-city").slice(0,40)}
+function obFinish(){const o=OB,pl=obPlan(o),s=S.settings;
+  Object.assign(s,{sex:o.sex,age:o.age,ft:o.ft,inch:o.inch,lb:o.lb,days:[...o.days],start:o.start,gym:o.pf?"Planet Fitness":(o.gym||"My gym"),city:o.city,pf:o.pf,cardio:o.cardio,goal:pl.goal,adj:pl.adj,act:pl.act,protF:pl.protF});
+  S.profile={name:o.name,now:o.now,goalB:o.goalB,focus:o.focus,exp:o.exp,bw:o.bw,br:o.br,at:Date.now()};S.onboarded=true;
+  applyProfile();save();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  closeOB();location.hash="today";render();toast(`You're all set${o.name?", "+esc(o.name.split(" ")[0]):""}. Your first workout is ready.`)}
+/* plan tuning from profile: sets for focus muscles, starting weights */
+function applyProfile(){const p=S.profile||{},sx=S.settings.sex,foc=new Set(FOCUS.filter(f=>(p.focus||[]).includes(f[0])).flatMap(f=>f[1]));
+  const e1=p.bw&&p.br?(+p.bw)*(1+(+p.br)/30):0,push=["Chest","Upper chest","Front delts","Triceps"],lower=["Quads","Hamstrings","Glutes","Calves"];
+  const base={new:.7,some:1,exp:1.2}[p.exp]||1;
+  for(const id in EX){const e=EX[id];if(e.bs==null){e.bs=e.sets;e.bw0=e.w}
+    let n=e.bs;if(p.exp==="new"&&n>=4)n=3;if(e.p.some(m=>foc.has(m)))n=Math.min(5,n+1);e.sets=n;
+    if(e.noW||!e.bw0){continue}
+    let f=base;if(e1&&e.p.some(m=>push.includes(m)))f=Math.max(.4,Math.min(2.2,e1/150));
+    if(sx==="f")f*=e.p.some(m=>lower.includes(m))?.75:.55;
+    const inc=e.inc||5,w=e.assist?e.bw0/Math.max(.5,f):e.bw0*f;e.w=Math.max(inc,Math.round(w/inc)*inc)}}
+applyProfile();
+/* extra local copy in IndexedDB + restore */
+function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open("liftplan",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function idbWrite(){try{const d=await idb(),tx=d.transaction("kv","readwrite");tx.objectStore("kv").put(JSON.stringify(S),"S");tx.objectStore("kv").put(JSON.stringify(PH),"PH")}catch(e){}}
+let idbT=null;function idbSave(){clearTimeout(idbT);idbT=setTimeout(idbWrite,300)}
+window.addEventListener("pagehide",idbWrite);document.addEventListener("visibilitychange",()=>{if(document.hidden)idbWrite()});
+async function idbLoad(){try{const d=await idb();return await new Promise(ok=>{const tx=d.transaction("kv","readonly"),st=tx.objectStore("kv"),a=st.get("S"),b=st.get("PH");tx.oncomplete=()=>ok({S:a.result,PH:b.result});tx.onerror=()=>ok(null)})}catch(e){return null}}
+function restoreFrom(o){if(!o||typeof o!=="object"||!o.settings||!o.days)throw 0;S={...S,...o,settings:{...DEF,...o.settings}};if(!S.food)S.food={};if(!Array.isArray(S.myFoods))S.myFoods=[];dirty.meta=true;[...Object.keys(S.days),...Object.keys(S.food)].forEach(k=>dirty.months.add("m"+k.slice(0,7)));applyProfile();save();render()}
+$("#bkIn").addEventListener("change",async ev=>{const f=ev.target.files[0];ev.target.value="";if(!f)return;try{restoreFrom(JSON.parse(await f.text()));toast("Backup restored");if($("#ob").classList.contains("show"))closeOB()}catch(e){toast("That file isn't a Lift Plan backup")}});
 
 /* ---------- history ---------- */
 const LBL={done:"Done",missed:"Missed",skipped:"Off",rest:"Rest",pre:"—",planned:"Planned",today:"Today",active:"In progress"};
@@ -988,14 +1108,16 @@ function renderProfile(){
   <div class="sec">APPLE WATCH ALERTS</div><div class="card"><p class="sm" style="margin:0 0 8px">Web apps can't buzz your Watch directly. A one-time Shortcut fixes that — the "Watch timer" button starts a real iPhone timer:</p>
    <ol class="sm" style="padding-left:20px;margin:0"><li>Shortcuts app → <b>+</b> → add <b>Start Timer</b>.</li><li>Set duration to <b>Shortcut Input</b>, unit <b>seconds</b>.</li><li>Name it <b>${esc(s.shortcut)}</b>.</li></ol>
    <label class="row"><span>Shortcut name</span><input data-s="shortcut" value="${esc(s.shortcut)}"></label></div>
-  <div class="sec">YOUR GYM</div><div class="card"><h3>Planet Fitness Elk River</h3><p class="sm mute" style="margin:4px 0 0">19250 Freeport St · 763-274-1296</p>
-   <svg class="map" viewBox="0 0 360 200" role="img" aria-label="Typical Planet Fitness layout">
-    ${[[8,8,120,64,"Smith machines",1],[136,8,104,64,"Dumbbells",1],[248,8,104,64,"Cables",1],[8,80,160,56,"Strength machines",1],[176,80,96,56,"Leg machines",0],[280,80,72,56,"Abs",0],[8,144,240,48,"Cardio",0],[256,144,96,48,"Entrance",2]].map(([x,y,w,hh,l,t])=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="10" fill="${t===1?"var(--ink)":t===2?"var(--acc)":"var(--card2)"}"/><text x="${x+w/2}" y="${y+hh/2+5}" text-anchor="middle" font-size="13" font-weight="600" font-family="Inter" fill="${t?"var(--bg)":"var(--ink)"}">${l}</text>`).join("")}
-   </svg><p class="sm mute" style="margin:8px 0 0">The usual Planet Fitness setup — Elk River doesn't publish a floor plan. Add your own photos of each machine during your first workout.</p>
-   <p class="sm" style="margin:8px 0 0"><a href="https://www.planetfitness.com/gyms/elk-river-mn">Hours & club page ↗</a></p></div>
-  <div class="sec">BACKUP</div><div class="card"><p class="sm mute" style="margin:0">Workouts sync to your Claude account. You can also keep a copy.</p>
-   <button class="btn2" data-act="copybk">Copy backup</button><button class="btn2" data-act="showimp">Restore from backup</button>
-   <textarea id="imp" class="hide" rows="4" style="width:100%;margin-top:8px;font:14px Inter;background:var(--card2);color:var(--ink);border:0;border-radius:12px;padding:10px" placeholder="Paste backup"></textarea><button class="btn2 hide" id="doImp" data-act="doimp">Restore</button><p class="sm mute" id="bkmsg"></p></div>
+  <div class="sec">YOUR GYM</div><div class="list"><label class="li"><span class="lt"><b>Gym</b></span><input data-s="gym" value="${esc(s.gym)}" style="background:transparent;text-align:right;color:var(--mute);max-width:55%;padding:0"></label><label class="li"><span class="lt"><b>City</b></span><input data-s="city" value="${esc(s.city)}" placeholder="e.g. Elk River, MN" style="background:transparent;text-align:right;color:var(--mute);max-width:55%;padding:0"></label><label class="li"><span class="lt"><b>It's a Planet Fitness</b><small>Uses Planet Fitness machine names and tutorials</small></span><input type="checkbox" class="tog" data-s="pf" ${s.pf?"checked":""}></label>
+   ${s.gym||s.city?`<a class="li" href="https://maps.apple.com/?q=${encodeURIComponent((s.gym||"")+" "+(s.city||""))}"><span class="lt"><b>Open in Maps</b></span><span class="chev">›</span></a>`:""}</div>
+  ${s.pf?`<div class="card"><h3>Typical Planet Fitness layout</h3><svg class="map" viewBox="0 0 360 200" role="img" aria-label="Typical Planet Fitness layout">
+    ${[[8,8,120,64,"Smith machines",1],[136,8,104,64,"Dumbbells",1],[248,8,104,64,"Cables",1],[8,80,160,56,"Strength machines",1],[176,80,96,56,"Leg machines",0],[280,80,72,56,"Abs",0],[8,144,240,48,"Cardio",0],[256,144,96,48,"Entrance",2]].map(([x,y,w,hh,l,t])=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="10" fill="${t===1?"#3A3A3C":t===2?"var(--acc)":"#2C2C2E"}"/><text x="${x+w/2}" y="${y+hh/2+5}" text-anchor="middle" font-size="13" font-weight="600" fill="${t===2?"#000":"#fff"}">${l}</text>`).join("")}
+   </svg><p class="sm mute" style="margin:8px 0 0">The usual Planet Fitness setup. Add your own photo of each machine during your first workout.</p></div>`:""}
+  <div class="sec">SHARE</div><div class="list"><button class="li ii" data-act="share"><span class="ic" style="background:var(--cyn)"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg></span><span class="lt"><b>Share Lift Plan with friends</b><small>They get their own setup, and their data stays on their phone</small></span><span class="chev">›</span></button>
+   <button class="li ii" data-act="redoob"><span class="ic" style="background:var(--org)"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></span><span class="lt"><b>Redo setup</b><small>Update your stats, goal and focus</small></span><span class="chev">›</span></button></div>
+  <div class="sec">BACKUP</div><div class="card"><p class="sm mute" style="margin:0">${db?"Synced to your Claude account, and":"Saved on this phone"} with a second copy in this phone's database. ${S.lastBackup?`Last backup file: ${new Date(S.lastBackup).toLocaleDateString()}.`:"Save a backup file now and then, so a new phone or a cleared browser can't wipe your progress."}</p>
+   <button class="btn2" data-act="dlbk">Save backup file</button><button class="btn2" data-act="pickbk">Restore from backup file</button><button class="btn2" data-act="copybk">Copy backup as text</button><button class="btn2" data-act="showimp">Paste backup text</button>
+   <textarea id="imp" class="hide" rows="4" style="width:100%;margin-top:8px;font:14px var(--sf);background:var(--card2);color:var(--ink);border:0;border-radius:12px;padding:10px" placeholder="Paste backup"></textarea><button class="btn2 hide" id="doImp" data-act="doimp">Restore</button><p class="sm mute" id="bkmsg"></p></div>
   <div class="sec">APP</div><div class="card"><div class="row" style="border:0"><span>Version</span><span class="mute sm">${APP_V}</span></div><button class="btn2" data-act="checkupd">Check for updates</button><p class="sm mute" style="margin:8px 0 0">Updates are checked whenever you open the app. A banner pops up with a Refresh button when there\u2019s a new version.</p></div>
   <p class="sm mute" style="text-align:center">Add to Home Screen: Safari → Share → Add to Home Screen</p>`;
 }
@@ -1006,7 +1128,7 @@ document.addEventListener("change",ev=>{
   let v=t.type==="checkbox"?t.checked:t.value;
   if(["age","lb","ft","inch","threshold","restScale"].includes(k))v=+v||DEF[k];
   if(k==="shortcut")v=String(v).slice(0,60)||DEF.shortcut;
-  S.settings[k]=v;save();render();
+  S.settings[k]=v;if(k==="goal")S.settings.adj=null;applyProfile();save();render();
 });
 document.addEventListener("click",async ev=>{
   const b=ev.target.closest("[data-act]");if(!b)return;const act=b.dataset.act;unlock();
@@ -1038,6 +1160,19 @@ document.addEventListener("click",async ev=>{
    case"doupdate":location.replace(location.pathname+"?v="+encodeURIComponent(NEWV||Date.now())+location.hash);break;
    case"updlater":$("#updToast").classList.remove("show");break;
    case"checkupd":{const bt=b;bt.textContent="Checking…";await checkUpdate();bt.textContent=NEWV?"Update found — see banner":"You\u2019re up to date";break}
+   case"obnext":{obRead();if(!obValid()){toast(OB.step===5?"Pick at least 3 days and your experience":"Fill this in to continue");break}if(OB.step===OBN-1)obFinish();else{OB.step++;renderOB()}break}
+   case"obback":obRead();if(OB.step>0){OB.step--;renderOB()}break;
+   case"obskip":S.onboarded=true;save();closeOB();render();break;
+   case"obset":{obRead();const k=b.dataset.k,v=b.dataset.v;OB[k]=k==="pf"||k==="cardio"?v==="1":v;renderOB();break}
+   case"obfocus":{obRead();const v=b.dataset.v;OB.focus=OB.focus.includes(v)?OB.focus.filter(x=>x!==v):[...OB.focus,v];renderOB();break}
+   case"obday":{obRead();const d=+b.dataset.d;if(OB.days.includes(d))OB.days=OB.days.filter(x=>x!==d);else if(OB.days.length<5)OB.days=[...OB.days,d];else toast("5 days max — rest days build muscle too");renderOB();break}
+   case"redoob":openOB();break;
+   case"share":{const url=SHARE_URL;try{if(navigator.share){await navigator.share({title:"Lift Plan",text:"Free workout + food tracker. It builds your own plan.",url});break}}catch(x){if(x&&x.name==="AbortError")break}
+     try{await navigator.clipboard.writeText(url);toast("Link copied — send it to your friends")}catch(x){toast("Share this link: "+url)}break}
+   case"dlbk":{const name=`lift-plan-backup-${TODAY}.json`,blob=new Blob([JSON.stringify(S)],{type:"application/json"});
+     try{if(window.claude)throw 0;const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);S.lastBackup=Date.now();save();toast("Backup saved — it's in your Files app (Downloads)");render()}
+     catch(x){try{await navigator.clipboard.writeText(JSON.stringify(S));S.lastBackup=Date.now();save();toast("Files can't download here, so the backup was copied as text. Paste it into Notes.")}catch(y){toast("Couldn't save a backup here")}}break}
+   case"pickbk":$("#bkIn").click();break;
    case"quickadd":{const it=QA[+b.dataset.i];if(it)quickAdd(it);break}
    case"undoadd":{if(LASTADD&&S.food[LASTADD.k]){const i=S.food[LASTADD.k].findIndex(x=>x.t===LASTADD.t);if(i>=0){S.food[LASTADD.k].splice(i,1);save(LASTADD.k);render()}}LASTADD=null;$("#toast").classList.remove("show");break}
    case"copyyday":{const yd=foodDay(add(FD,-1));if(!yd.length)break;if(!S.food[FD])S.food[FD]=[];const t0=Date.now();yd.forEach((e,i)=>S.food[FD].push({...e,t:t0+i}));save(FD);render();toast(`Copied ${yd.length} item${yd.length>1?"s":""} from ${FD===TODAY?"yesterday":"the previous day"}`);break}
@@ -1080,6 +1215,11 @@ function render(){
 window.addEventListener("scroll",()=>$("#navbar").classList.toggle("show",scrollY>48),{passive:true});
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
 processMisses();render();
+(async()=>{
+  if(!HAD_DATA){const r=await idbLoad();if(r&&r.S){try{const o=JSON.parse(r.S);if(o&&o.settings){S={...S,...o,settings:{...DEF,...o.settings}};if(!S.food)S.food={};if(!Array.isArray(S.myFoods))S.myFoods=[];try{PH=JSON.parse(r.PH||"{}")||{}}catch(e){}try{localStorage.setItem("liftplan",JSON.stringify(S))}catch(e){}applyProfile();processMisses();render()}}catch(e){}}}
+  else idbWrite();
+  if(!S.onboarded)setTimeout(()=>{if(!S.onboarded&&!$("#ob").classList.contains("show"))openOB()},window.claude?2500:300);
+})();
 
 /* ---------- cloud sync ---------- */
 (async()=>{
@@ -1095,7 +1235,7 @@ processMisses();render();
     for(const k in PH)if(!snap.docs.some(x=>x.id==="ph-"+k&&x.exists))dirty.ph.add(k);
     const meta=snap.docs.find(x=>x.id==="meta"&&x.exists);
     if(meta){
-      const m=meta.data();S.settings={...DEF,...(m.settings||{})};S.moves=m.moves||{};S.processed=m.processed||{};S.notes=m.notes||[];S.startK=m.startK||S.startK;S.best=Math.max(S.best||0,m.best||0);
+      const m=meta.data();S.settings={...DEF,...(m.settings||{})};S.moves=m.moves||{};S.processed=m.processed||{};S.notes=m.notes||[];S.startK=m.startK||S.startK;S.best=Math.max(S.best||0,m.best||0);if(m.profile)S.profile=m.profile;if(m.onboarded){S.onboarded=true;if($("#ob").classList.contains("show"))closeOB()}applyProfile();
       if(Array.isArray(m.myFoods)&&m.myFoods.length)S.myFoods=m.myFoods;
       const local=S.days,lfood=S.food;S.days={};S.food={};snap.docs.filter(x=>/^m\d/.test(x.id)&&x.exists).forEach(x=>{const dd=x.data()||{};Object.assign(S.days,dd.days||{});Object.assign(S.food,dd.food||{})});
       for(const k in local)if(!S.days[k]){S.days[k]=local[k];dirty.months.add("m"+k.slice(0,7))}
