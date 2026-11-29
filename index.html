@@ -129,6 +129,77 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:9px 0;border
 .hide{display:none!important}
 @media(prefers-reduced-motion:no-preference){.hero,.card{animation:up .35s cubic-bezier(.2,.8,.2,1) both}@keyframes up{from{opacity:0;transform:translateY(8px)}}}
 @media(max-width:370px){.hero-g{grid-template-columns:minmax(0,1fr) 120px}nav a{padding:10px 12px}.tg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== iOS design layer ===== */
+:root{--sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif;--bg:light-dark(#F2F2F7,#000);--card:light-dark(#fff,#1C1C1E);--card2:light-dark(#EEEEF0,#2C2C2E);--ink:light-dark(#000,#fff);--mute:light-dark(#8A8A8E,#8D8D93);--line:light-dark(rgba(60,60,67,.2),rgba(84,84,88,.65));--acc:light-dark(#007AFF,#0A84FF);--acc2:light-dark(#E6F0FF,#0B2440);--body:light-dark(#E5E5EA,#2C2C2E);--musc:light-dark(#D1D1D6,#3A3A3C)}
+html,body{font-family:var(--sf);font-size:17px;letter-spacing:-.01em}
+h1,h2,h3,.num{font-family:var(--sf);letter-spacing:-.02em}
+h1{font-size:34px;font-weight:700}h2{font-size:24px;font-weight:700}h3{font-size:20px;font-weight:600}
+button{font-family:var(--sf);font-weight:600}
+input,select,textarea{font-family:var(--sf)!important;font-size:17px;border-radius:10px;background:var(--card2)}
+a{font-weight:400}
+.wrap{padding:calc(env(safe-area-inset-top) + 12px) 16px calc(100px + env(safe-area-inset-bottom))}
+.top{margin:8px 0 14px}.eyebrow{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.card,.hero{border-radius:12px;border:0;box-shadow:none;padding:16px;margin-bottom:20px}
+.hero .tag{border-radius:6px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;padding:3px 8px}
+.facts b,.tg b,.step b,.ring b{font-family:var(--sf);font-weight:700}
+.tg div{border-radius:10px}
+.cta{border-radius:12px;min-height:50px;font-size:17px;font-weight:600;box-shadow:none}
+.cta:active,.btn2:active,.li:active,.frow:active{opacity:.6}
+.btn2{border-radius:12px;background:var(--card2);color:var(--acc);font-weight:600;min-height:50px}
+.ghost{color:var(--acc);font-weight:400}
+.pillbtn{border:0;box-shadow:none;background:var(--card);font-weight:600}
+.pillbtn svg{fill:#FF9500}
+.banner{border-radius:12px;background:var(--card);color:var(--ink);border-left:4px solid #FF9500}
+.sec{font:400 13px var(--sf);text-transform:uppercase;letter-spacing:.02em;margin:24px 16px 6px}
+.row{min-height:46px;border-bottom:.5px solid var(--line)}
+.exrow,.frow{border-bottom:.5px solid var(--line)}
+.thumb,.media,.how,.sets{border:0}.thumb{border-radius:10px}
+.how,.sets{border-radius:12px}
+.chip{border-radius:999px;font-weight:500}.chip.p{background:var(--acc2);color:var(--acc)}
+.seg{background:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));border-radius:9px;padding:2px;gap:0}
+.seg button{border-radius:7px;min-height:32px;font-size:13px;font-weight:600}
+.seg button.on{background:light-dark(#fff,#636366);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.days button{border-radius:8px}.days button.on,.reasons button.on{background:var(--acc);color:#fff}
+.tog{width:51px;height:31px;min-height:31px}.tog::after{width:27px;height:27px;top:2px;left:2px}.tog:checked{background:#34C759}.tog:checked::after{left:22px}
+.sheet{background:rgba(0,0,0,.4);backdrop-filter:none}.sheet>div{border-radius:12px 12px 0 0;background:light-dark(#F2F2F7,#1C1C1E);padding:6px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet .tg div,.sheet .qty{background:var(--card)}.sheet .qty button{background:var(--card2);border:0}
+.grab{width:36px;height:5px;background:light-dark(#C7C7CC,#5A5A5E);margin:0 auto 12px}
+.wo{background:var(--bg)}.wo-h button{border:0;background:var(--card)}
+.dock{background:light-dark(rgba(249,249,249,.94),rgba(22,22,22,.92));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
+.step{background:var(--card)}.step button{background:var(--card2);border:0}
+nav{padding:0;background:light-dark(rgba(249,249,249,.94),rgba(22,22,22,.92));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
+nav div{width:100%;max-width:640px;display:grid;grid-template-columns:repeat(4,1fr);background:none;border:0;box-shadow:none;border-radius:0;padding:6px 0 calc(2px + env(safe-area-inset-bottom))}
+nav a{flex-direction:column;gap:2px;padding:2px 0;border-radius:0;font-size:10px;font-weight:500;min-height:46px;justify-content:center;color:light-dark(#999,#757575)}
+nav a svg{width:26px;height:26px;stroke-width:1.8}
+nav a.on{background:none;color:var(--acc)}
+#navbar{position:fixed;top:0;left:0;right:0;z-index:4;height:calc(env(safe-area-inset-top) + 44px);padding-top:env(safe-area-inset-top);display:grid;place-items:center;font:600 17px var(--sf);background:light-dark(rgba(249,249,249,.9),rgba(22,22,22,.88));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line);opacity:0;pointer-events:none;transition:opacity .15s}
+#navbar.show{opacity:1}
+#updToast{background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+/* lists */
+.list{background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.li{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 16px;text-align:left;font:400 17px var(--sf);color:var(--ink);position:relative}
+.li+.li::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}.li.ii+.li.ii::before{left:58px}
+.li .lt{flex:1;min-width:0}.li .lt b{display:block;font-weight:400;font-size:17px;line-height:1.25}.li .lt small{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.3}
+.li .rt,.frow .rt{display:flex;align-items:center;gap:8px;flex:none}
+.li .kc{font:400 17px var(--sf);color:var(--mute)}
+.ic{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff;flex:none}.ic svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.chev{color:light-dark(#C4C4C7,#5A5A5E);font-size:22px;line-height:1;font-weight:400}
+.sech{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:0 16px 6px;text-transform:uppercase;letter-spacing:.02em}
+.navbtns{display:flex;gap:8px}.circ{width:36px;height:36px;min-height:36px;border-radius:50%;background:var(--card);color:var(--acc);font-size:22px;display:grid;place-items:center;padding:0;font-weight:500}
+.circ.tint{background:var(--acc);color:#fff}.circ:disabled{opacity:.35}
+.mrow{margin:4px 0 10px}.mrow div{display:flex;align-items:center;gap:6px;font-size:15px}.mrow>b{display:block;font:600 20px var(--sf);margin-top:1px}.mrow>b span{font-size:14px;color:var(--mute);font-weight:400}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.mrow .mbar{height:6px;margin-top:4px}
+.gp{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:6px;font:700 13px var(--sf);color:#fff;padding:0 5px}
+.gbox{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:12px;padding:14px;margin-top:14px}
+.gbig{width:54px;height:54px;border-radius:12px;display:grid;place-items:center;font:800 28px var(--sf);color:#fff;flex:none}
+.gbox b{display:block;font-size:17px}.gbox small{display:block;font-size:14px;color:var(--mute);line-height:1.35;margin-top:2px}
+.wl{list-style:none;margin:0;padding:0}.wl li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:15px;line-height:1.35;border-top:.5px solid var(--line)}.wl li:first-child{border-top:0}
+.wl i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;flex:none;margin-top:1px}
+.row input,.row select{background:transparent;color:var(--mute);padding:0 2px;min-height:44px;text-align:right;text-align-last:right}
+.row input:focus{color:var(--ink)}
+.sheet .card,.sheet .list,.sheet .gbox,.sheet .tg div,.sheet .qty{background:light-dark(#fff,#2C2C2E)}.sheet .qty button,.sheet .seg{background:light-dark(#EEEEF0,#3A3A3C)}
 </style>
 </head>
 <body>
@@ -145,6 +216,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:9px 0;border
 <symbol id="i-chk" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
 </defs></svg>
 
+<div id="navbar"><span id="navTitle"></span></div>
 <div class="wrap">
 <section id="v-today"></section>
 <section id="v-food" class="hide"></section>
@@ -574,7 +646,7 @@ let LIST=[];
 function renderFoodList(){
   LIST=foodList();const el=$("#flist");if(!el)return;
   const showB=(!FQ.trim()&&FCH==="dq")||/basket|strip|dq|dairy/i.test(FQ);
-  el.innerHTML=(showB?`<button class="frow" data-act="dqbuild" style="background:var(--acc2);border-radius:14px;padding:12px 14px;margin:4px 0 6px;border:0"><div><b>Build a DQ Chicken Strip Basket</b><span>Pick pieces, side and sauce, like the DQ app</span></div><span class="kc" style="color:var(--acc)">›</span></button>`:"")+(LIST.length?LIST.map((it,i)=>`<button class="frow" data-act="pickfood" data-i="${i}"><div><b>${esc(it.n)}</b><span>${esc(it.src)} · ${Math.round(it.p)}g P · ${Math.round(it.c)}g C · ${Math.round(it.f)}g F</span></div><span class="kc">${Math.round(it.cal)}</span></button>`).join("")
+  el.innerHTML=(showB?`<button class="frow" data-act="dqbuild" style="background:var(--acc2);border-radius:14px;padding:12px 14px;margin:4px 0 6px;border:0"><div><b>Build a DQ Chicken Strip Basket</b><span>Pick pieces, side and sauce, like the DQ app</span></div><span class="kc" style="color:var(--acc)">›</span></button>`:"")+(LIST.length?LIST.map((it,i)=>`<button class="frow" data-act="pickfood" data-i="${i}"><div><b>${esc(it.n)}</b><span>${esc(it.src)} · ${Math.round(it.p)}g P · ${Math.round(it.c)}g C · ${Math.round(it.f)}g F</span></div><span class="rt"><span class="kc">${Math.round(it.cal)}</span>${gpill(it)}</span></button>`).join("")
    :`<p class="mute sm" style="padding:10px 0">${FQ.trim()?"No matches — try fewer words.":FCH==="recent"?"Foods you log show up here for one-tap re-adding.":FCH==="my"?"Scanned and custom foods are saved here.":"No matches."}</p>`);
 }
 function openAdd(){
@@ -601,7 +673,8 @@ function renderQty(){
    <div class="seg">${MEALS.map(m=>`<button data-act="qmeal" data-m="${m}" class="${Q.meal===m?"on":""}">${m}</button>`).join("")}</div>
    <div class="tg" style="margin-top:14px"><div><b>${Math.round(it.cal*fx)}</b><span>calories</span></div><div><b>${Math.round(it.p*fx)}g</b><span>protein</span></div><div><b>${Math.round(it.c*fx)}g</b><span>carbs</span></div><div><b>${Math.round(it.f*fx)}g</b><span>fat</span></div></div>
    <button class="cta" data-act="qsave">${Q.edit!=null?"Save changes":"Add to "+Q.meal}</button>
-   ${Q.edit!=null?`<button class="ghost" data-act="qdel" style="color:#d33">Remove from log</button>`:`<button class="ghost" data-act="sheetclose">Cancel</button>`}`);
+   ${Q.edit!=null?`<button class="ghost" data-act="qdel" style="color:#d33">Remove from log</button>`:`<button class="ghost" data-act="sheetclose">Cancel</button>`}
+   ${gradeBox(it,fx)}`);
 }
 function saveQty(){
   const it=Q.item,fx=qFactor();if(!(fx>0))return;
@@ -610,20 +683,58 @@ function saveQty(){
   if(Q.edit!=null)S.food[FD][Q.edit]=e;else S.food[FD].push(e);
   save(FD);closeSheet();render();
 }
+const CALC="#FF2D55",PROC="#30D158",CARBC="#FF9F0A",FATC="#BF5AF2";
+const GCOL={A:"#30D158",B:"#8BC34A",C:"#FFB800",D:"#FF9500",F:"#FF3B30"};
+const GLBL={A:"Great choice",B:"Good choice",C:"Okay",D:"Go easy",F:"Treat — keep it rare"};
+function grade(it,q=1){const cal=(+it.cal||0)*q;if(cal<40)return null;const p=(+it.p||0)*q,f=(+it.f||0)*q,c=(+it.c||0)*q;
+  const pp=p*4/cal*100,fp=f*9/cal*100,cp=c*4/cal*100,sug=cp>70&&pp<8;
+  let s=50+(pp-15)*1.5-Math.max(0,fp-35)*.8-Math.max(0,cal-700)/20-(sug?15:0);s=Math.max(0,Math.min(100,Math.round(s)));
+  return{s,g:s>=80?"A":s>=65?"B":s>=50?"C":s>=35?"D":"F",pp,fp,cp,sug,cal,p,f,c}}
+const gpill=(it,q)=>{const g=grade(it,q);return g?`<span class="gp" style="background:${GCOL[g.g]};${g.g==="C"?"color:#000":""}" aria-label="Grade ${g.g}">${g.g}</span>`:""};
+function watch(g){const T=targets(),w=[];if(!g)return w;
+  if(g.cal>=T.kcal*.35)w.push([0,`Big portion: ${Math.round(g.cal/T.kcal*100)}% of your daily calories in one go.`]);
+  if(g.fp>45)w.push([0,`${Math.round(g.fp)}% of its calories come from fat (fried or greasy). Fat fills you up slower than protein.`]);
+  if(g.sug)w.push([0,"Mostly sugar. A quick energy spike, then hungry again."]);
+  else if(g.pp<10&&g.cal>150)w.push([0,"Low protein for the calories, so it does little for muscle."]);
+  if(g.pp>=30)w.push([1,`${Math.round(g.p)}g protein. Great for building muscle.`]);else if(g.pp>=20)w.push([1,`Solid protein (${Math.round(g.p)}g).`]);
+  if(g.cal<=600&&g.fp<=35&&!g.sug)w.push([1,"Reasonable calories and fat."]);
+  return w}
+let SWAPS=[];
+function swapsFor(it,g){SWAPS=[];const ch=FOODS.find(c=>c.n===it.src);if(!ch||!g)return"";
+  SWAPS=ch.items.map(a=>asItem(a,ch)).filter(x=>x.n!==it.n).map(x=>({x,g:grade(x)})).filter(o=>o.g&&o.g.s>=g.s+10&&o.x.p>=Math.min(15,it.p||0)&&o.x.cal>=150&&!/dip|sauce/i.test(o.x.n)).sort((a,b)=>b.g.s-a.g.s||b.x.p-a.x.p).slice(0,3).map(o=>o.x);
+  return SWAPS.length?`<div class="sech" style="padding:16px 4px 6px">Better picks at ${esc(ch.n)}</div><div class="list">${SWAPS.map((x,i)=>`<button class="li" data-act="pickswap" data-i="${i}"><span class="lt"><b>${esc(x.n)}</b><small>${Math.round(x.cal)} cal · ${Math.round(x.p)}g protein</small></span><span class="rt">${gpill(x)}<span class="chev">›</span></span></button>`).join("")}</div>`:""}
+function gradeBox(it,q){const g=grade(it,q);if(!g)return"";const w=watch(g);
+  return`<div class="gbox"><span class="gbig" style="background:${GCOL[g.g]};${g.g==="C"?"color:#000":""}">${g.g}</span><div><b>${GLBL[g.g]}</b><small>${Math.round(g.pp)}% protein · ${Math.round(g.fp)}% fat · ${Math.round(g.cp)}% carbs (share of calories)</small></div></div>
+  ${w.length?`<div class="card" style="margin:10px 0 0;padding:4px 14px"><ul class="wl">${w.map(([ok,t])=>`<li><i style="background:${ok?"#30D158":"#FF9500"}">${ok?"✓":"!"}</i><span>${esc(t)}</span></li>`).join("")}</ul></div>`:""}${swapsFor(it,g)}`}
+function dayGrade(list){const T=targets(),s=sumFood(list);let wsum=0,tot=0,ff=0,sug=0;
+  for(const e of list){const g=grade(e,e.q);if(!g)continue;wsum+=g.s*g.cal;tot+=g.cal;if(e.src!=="My foods")ff+=g.cal;if(g.sug)sug++}
+  if(!tot)return null;const sc=Math.round(wsum/tot),gr=sc>=80?"A":sc>=65?"B":sc>=50?"C":sc>=35?"D":"F",w=[];
+  if(s.cal>T.kcal*.6&&s.p<T.prot*.5)w.push([0,"Protein is falling behind. Make the next meal protein-heavy (grilled chicken, nuggets, a protein bowl)."]);
+  if(s.f>T.fat)w.push([0,`Fat is over your target (${Math.round(s.f)}g of ${T.fat}g). Fried food and creamy sauces are the usual cause.`]);
+  if(s.cal>T.kcal*1.1)w.push([0,"Over your calories. A little over is fine on a bulk; a lot turns into fat, not muscle."]);
+  if(tot>800&&ff/tot>.6)w.push([0,"Most of today came from restaurants, which usually means a lot of salt and little fiber. Add fruit or veggies and extra water."]);
+  if(sug>=2)w.push([0,`${sug} sugary items today. Drinks and desserts add up fast.`]);
+  if(s.p>=T.prot)w.push([1,"Protein goal hit."]);else if(FD===TODAY)w.push([1,`${Math.round(T.prot-s.p)}g protein left to hit today's goal.`]);
+  if(s.cal>=T.kcal*.9&&s.cal<=T.kcal*1.1)w.push([1,"Calories right on target."]);
+  return{g:gr,s:sc,w:[...w.filter(x=>!x[0]).slice(0,3),...w.filter(x=>x[0]).slice(0,1)]}}
+const ICO={plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',pen:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'};
 function renderFood(){
   const T=targets(),list=foodDay(FD),s=sumFood(list),left=Math.round(T.kcal-s.cal),pct=Math.min(1,s.cal/T.kcal);
   const dl=FD===TODAY?"Today":FD===add(TODAY,-1)?"Yesterday":P(FD).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});
-  const mb=(l,v,t)=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${l}</span><span class="mute" style="font-variant-numeric:tabular-nums">${Math.round(v)} / ${t}g</span></div><div class="mbar"><i style="width:${Math.min(100,v/t*100)}%"></i></div></div>`;
-  let h=`<div class="top"><div><div class="eyebrow">${esc(dl)}</div><h1>Food</h1></div><div style="display:flex;gap:6px"><button class="pillbtn" data-act="fdprev" aria-label="Previous day">‹</button><button class="pillbtn" data-act="fdnext" aria-label="Next day" ${FD>=TODAY?"disabled style='opacity:.4'":""}>›</button></div></div>
-  <div class="hero"><div class="fsum"><div class="fring"><svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="54" style="stroke:var(--card2)"/><circle cx="64" cy="64" r="54" style="stroke:var(--acc);stroke-linecap:round" stroke-dasharray="339.3" stroke-dashoffset="${339.3*(1-pct)}"/></svg><div><b>${Math.abs(left).toLocaleString()}</b><span>${left>=0?"cal left":"cal over"}</span></div></div>
-   <div>${mb("Protein",s.p,T.prot)}${mb("Carbs",s.c,T.carb)}${mb("Fat",s.f,T.fat)}</div></div>
-   <p class="sm mute" style="margin:12px 0 0">${Math.round(s.cal).toLocaleString()} eaten of ${T.kcal.toLocaleString()} cal. ${s.p>=T.prot?"Protein goal hit.":`${Math.max(0,Math.round(T.prot-s.p))}g protein to go.`}</p>
-   <button class="cta" data-act="addfood">Add food</button><button class="btn2" data-act="scan">Scan a nutrition label</button></div>`;
-  if(!list.length)h+=`<div class="card"><p class="mute" style="margin:0">Nothing logged ${FD===TODAY?"yet today":"this day"}. Pick from ${FOODS.length} restaurants, scan a label, or enter food yourself.</p></div>`;
+  const mrow=(l,v,t,c)=>`<div class="mrow"><div><span class="dot" style="background:${c}"></span>${l}</div><b>${Math.round(v)}<span> / ${t}g</span></b><div class="mbar"><i style="width:${Math.min(100,v/t*100)}%;background:${c}"></i></div></div>`;
+  let h=`<div class="top"><div><div class="eyebrow">${esc(dl)}</div><h1>Food</h1></div><div class="navbtns"><button class="circ" data-act="fdprev" aria-label="Previous day">‹</button><button class="circ" data-act="fdnext" aria-label="Next day" ${FD>=TODAY?"disabled":""}>›</button><button class="circ tint" data-act="addfood" aria-label="Add food">+</button></div></div>
+  <div class="card"><div class="fsum"><div class="fring"><svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="54" style="stroke:color-mix(in srgb,${CALC} 18%,transparent);stroke-width:14"/><circle cx="64" cy="64" r="54" style="stroke:${CALC};stroke-linecap:round;stroke-width:14" stroke-dasharray="339.3" stroke-dashoffset="${339.3*(1-pct)}"/></svg><div><b>${Math.abs(left).toLocaleString()}</b><span>${left>=0?"cal left":"cal over"}</span></div></div>
+   <div>${mrow("Protein",s.p,T.prot,PROC)}${mrow("Carbs",s.c,T.carb,CARBC)}${mrow("Fat",s.f,T.fat,FATC)}</div></div>
+   <div style="display:flex;justify-content:space-between;border-top:.5px solid var(--line);margin-top:6px;padding-top:12px;font-size:15px"><span class="mute">Eaten <b style="color:var(--ink);font-weight:600">${Math.round(s.cal).toLocaleString()}</b></span><span class="mute">Goal <b style="color:var(--ink);font-weight:600">${T.kcal.toLocaleString()}</b></span></div></div>
+  <div class="list"><button class="li ii" data-act="addfood"><span class="ic" style="background:var(--acc)">${ICO.plus}</span><span class="lt"><b>Add Food</b></span><span class="chev">›</span></button><button class="li ii" data-act="scan"><span class="ic" style="background:#5856D6">${ICO.cam}</span><span class="lt"><b>Scan Nutrition Label</b></span><span class="chev">›</span></button><button class="li ii" data-act="manual"><span class="ic" style="background:#8E8E93">${ICO.pen}</span><span class="lt"><b>Enter Manually</b></span><span class="chev">›</span></button></div>`;
+  const dg=dayGrade(list);
+  if(dg)h+=`<div class="sech"><span>${FD===TODAY?"Today's":"Day"} grade</span></div><div class="card" style="padding:14px 16px"><div style="display:flex;gap:14px;align-items:center"><span class="gbig" style="background:${GCOL[dg.g]};${dg.g==="C"?"color:#000":""}">${dg.g}</span><div><b style="font-size:17px">${GLBL[dg.g]}</b><div class="sm mute">Based on how much protein, fat and sugar you ate and how big the portions were.</div></div></div>
+   ${dg.w.length?`<ul class="wl" style="margin-top:10px;border-top:.5px solid var(--line)">${dg.w.map(([ok,t])=>`<li><i style="background:${ok?"#30D158":"#FF9500"}">${ok?"✓":"!"}</i><span>${esc(t)}</span></li>`).join("")}</ul>`:""}</div>`;
+  if(!list.length)h+=`<div class="list"><div class="li"><span class="lt"><b>Nothing logged ${FD===TODAY?"yet":"this day"}</b><small>Tap + to pick from ${FOODS.length} restaurants, scan a label, or type it in.</small></span></div></div>`;
   for(const m of MEALS){const items=list.map((e,i)=>({e,i})).filter(x=>x.e.meal===m);if(!items.length)continue;const ms=sumFood(items.map(x=>x.e));
-    h+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${m}</h3><span class="sm mute">${Math.round(ms.cal)} cal · ${Math.round(ms.p)}g P</span></div>
-     ${items.map(({e,i})=>`<button class="frow" data-act="editfood" data-i="${i}"><div><b>${esc(e.n)}</b><span>${esc(e.src)} · ${fmtQ(e.qv??e.q)} ${e.mode==="pcs"?esc(e.unit||"pieces"):e.mode==="pkg"?"pkg":"serving"+((e.qv??e.q)==1?"":"s")} · ${Math.round(e.p*e.q)}g P</span></div><span class="kc">${Math.round(e.cal*e.q)}</span></button>`).join("")}</div>`}
-  h+=`<details class="how" style="margin-top:4px"><summary>Where the restaurant numbers come from</summary><div class="sm" style="padding-bottom:12px">${FOODS.map(c=>`<p style="margin:8px 0"><b>${esc(c.n)}</b> — <a href="${esc(c.url)}">${esc(c.src)}</a></p>`).join("")}<p class="mute" style="margin:8px 0 0">Most chains load their own nutrition pages in a way I couldn't read directly, so where noted the numbers come from databases that copy the chains' published data. Menus change — double-check anything that looks off.</p></div></details>`;
+    h+=`<div class="sech"><span>${m}</span><span>${Math.round(ms.cal).toLocaleString()} cal</span></div><div class="list">${items.map(({e,i})=>`<button class="li" data-act="editfood" data-i="${i}"><span class="lt"><b>${esc(e.n)}</b><small>${esc(e.src)} · ${fmtQ(e.qv??e.q)} ${e.mode==="pcs"?esc(e.unit||"pieces"):e.mode==="pkg"?"pkg":"serving"+((e.qv??e.q)==1?"":"s")} · ${Math.round(e.p*e.q)}g protein</small></span><span class="rt"><span class="kc">${Math.round(e.cal*e.q)}</span>${gpill(e,e.q)}</span></button>`).join("")}</div>`}
+  h+=`<div class="list"><details class="how" style="margin:0;border-radius:0"><summary>How grades work</summary><p class="sm" style="margin:0 0 12px">Each food gets A–F. More of its calories from protein raises the grade. A lot of fat, mostly sugar, or a huge portion lowers it. A and B are everyday foods for your goal. D and F are treats. Restaurants don't list salt here, so the grade doesn't include it.</p></details></div>
+  <div class="list"><details class="how" style="margin:0;border-radius:0"><summary>Where the restaurant numbers come from</summary><div class="sm" style="padding-bottom:12px">${FOODS.map(c=>`<p style="margin:8px 0"><b>${esc(c.n)}</b> — <a href="${esc(c.url)}">${esc(c.src)}</a></p>`).join("")}<p class="mute" style="margin:8px 0 0">Menus change, so double-check anything that looks off.</p></div></details></div>`;
   $("#v-food").innerHTML=h;
 }
 
@@ -700,7 +811,7 @@ $("#labelIn").addEventListener("change",ev=>{const f=ev.target.files[0];ev.targe
 document.addEventListener("input",ev=>{if(ev.target.id==="fq"){FQ=ev.target.value;renderFoodList()}});
 
 /* ---------- update checker ---------- */
-const APP_V="2026.11.29-4";let NEWV=null;
+const APP_V="2026.11.29-5";let NEWV=null;
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
@@ -744,7 +855,7 @@ function renderProfile(){
   <div class="sec">BODY & GOAL</div><div class="card" style="padding:4px 18px">
    <label class="row"><span>Goal</span><select data-s="goal"><option value="lean" ${s.goal==="lean"?"selected":""}>Build lean muscle</option><option value="recomp" ${s.goal==="recomp"?"selected":""}>Recomp</option><option value="cut" ${s.goal==="cut"?"selected":""}>Lose fat</option></select></label>
    <label class="row"><span>Weight (lb)</span><input inputmode="decimal" data-s="lb" value="${esc(s.lb)}"></label>
-   <label class="row"><span>Height</span><span style="display:flex;gap:6px;max-width:52%"><input inputmode="numeric" data-s="ft" value="${esc(s.ft)}" aria-label="Feet" style="max-width:none;width:60px"> <input inputmode="numeric" data-s="inch" value="${esc(s.inch)}" aria-label="Inches" style="max-width:none;width:60px"></span></label>
+   <label class="row"><span>Height (ft, in)</span><span style="display:flex;gap:6px;max-width:52%"><input inputmode="numeric" data-s="ft" value="${esc(s.ft)}" aria-label="Feet" style="max-width:none;width:60px"> <input inputmode="numeric" data-s="inch" value="${esc(s.inch)}" aria-label="Inches" style="max-width:none;width:60px"></span></label>
    <label class="row"><span>Age</span><input inputmode="numeric" data-s="age" value="${esc(s.age)}"></label></div>
   <div class="sec">WORKOUT</div><div class="card" style="padding:4px 18px">${tg("cardio","Include cardio")}${tg("sound","Beep when rest ends")}${tg("voice","Voice alert in AirPods")}${tg("wake","Keep screen on")}</div>
   <div class="sec">APPLE WATCH ALERTS</div><div class="card"><p class="sm" style="margin:0 0 8px">Web apps can't buzz your Watch directly. A one-time Shortcut fixes that — the "Watch timer" button starts a real iPhone timer:</p>
@@ -800,6 +911,7 @@ document.addEventListener("click",async ev=>{
    case"doupdate":location.replace(location.pathname+"?v="+encodeURIComponent(NEWV||Date.now())+location.hash);break;
    case"updlater":$("#updToast").classList.remove("show");break;
    case"checkupd":{const bt=b;bt.textContent="Checking…";await checkUpdate();bt.textContent=NEWV?"Update found — see banner":"You\u2019re up to date";break}
+   case"pickswap":{const it=SWAPS[+b.dataset.i];if(it)openQty({...it});break}
    case"dqbuild":renderDQ();break;
    case"dqset":{const k=b.dataset.k,v=b.dataset.v;DQB[k]=k==="pc"?+v:k==="toast"?v==="1":v;renderDQ();break}
    case"dqadd":{const r=dqCalc();openQty({n:r.name,cal:r.cal,p:r.p,c:r.c,f:r.f,src:"Dairy Queen"});break}
@@ -831,9 +943,11 @@ const VIEWS=["today","food","history","profile"];
 function render(){
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"today";
   VIEWS.forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
+  $("#navTitle").textContent={today:"Today",food:"Food",history:"Progress",profile:"You"}[v];
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
   ({today:renderToday,food:renderFood,history:renderHistory,profile:renderProfile})[v]();
 }
+window.addEventListener("scroll",()=>$("#navbar").classList.toggle("show",scrollY>48),{passive:true});
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
 processMisses();render();
 
