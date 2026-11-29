@@ -265,6 +265,7 @@ body.nofood nav div{grid-template-columns:repeat(3,1fr)}body.nofood nav a[data-v
 .xbar{margin:12px 0}.xbar div{display:flex;justify-content:space-between;font-size:15px}.xbar .tr{height:8px;border-radius:4px;background:#2C2C2E;margin-top:6px;overflow:hidden}.xbar .tr i{display:block;height:100%;border-radius:4px}
 .repgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}.repgrid button{min-height:52px;border-radius:14px;background:var(--card2);border:0;color:var(--ink);font:700 20px var(--rnd)}
 .ladder{margin:10px 0 0}.ladder div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:.5px solid var(--line);font-size:15px}
+.spbar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;margin:0 0 10px;background:var(--card2);border-radius:14px;min-height:54px}.spbar img,.spbar .ph{width:38px;height:38px;border-radius:6px;flex:none;object-fit:cover;background:#333}.spbar .t{flex:1;min-width:0;line-height:1.25}.spbar .t b,.spbar .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spbar .t b{font-size:15px}.spbar .t small{font-size:13px;color:var(--mute)}.spbar button{width:38px;height:38px;border-radius:50%;border:0;background:none;color:var(--ink);display:grid;place-items:center;flex:none;padding:0}.spbar button svg{width:22px;height:22px;fill:currentColor}.spbar .pp{background:var(--ink);color:#000}
 #woTime{font:700 28px var(--rnd);color:var(--acc);font-variant-numeric:tabular-nums}
 .wo-b h2{font-size:30px}
 @media(prefers-reduced-motion:reduce){.rg,.sheet.show>div,#toast.show{animation:none}}
@@ -323,6 +324,7 @@ body.nofood nav div{grid-template-columns:repeat(3,1fr)}body.nofood nav a[data-v
  <div class="wo-b" id="woBody"></div>
  <div class="pauseov" id="pauseOv"><div class="eyebrow" style="color:var(--org)">Paused</div><h2 style="font-size:30px;margin:6px 0 4px">Workout paused</h2><p class="mute" id="pauseTxt" style="margin:0 0 22px">The clock and rest timer are stopped. Your sets are saved.</p><button class="cta" data-act="resume">Resume workout</button><button class="ghost" data-act="pauseleave">Leave and come back later</button></div>
  <div class="dock" id="dock"><div class="dock-in">
+  <div id="spBar" class="spbar hide" aria-label="Spotify"></div>
   <div class="logui">
    <div class="steps">
     <div class="step" id="stW"><button data-act="w-" aria-label="Less weight">−</button><div><b id="vW">0</b><span id="lW">lb</span></div><button data-act="w+" aria-label="More weight">+</button></div>
@@ -412,7 +414,7 @@ const P=k=>{const[a,b,c]=k.split("-").map(Number);return new Date(a,b-1,c)};
 const add=(k,n)=>{const d=P(k);d.setDate(d.getDate()+n);return K(d)};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let TODAY=K(new Date());
-const DEF={days:[1,2,3,5,6],start:"17:30",age:20,ft:5,inch:10,lb:170,sex:"m",goal:"lean",adj:null,act:1.55,protF:1,gym:"Planet Fitness",city:"",pf:true,cardio:true,threshold:2,sound:true,voice:true,wake:true,restScale:1,shortcut:"Rest Timer",trackFood:true};
+const DEF={days:[1,2,3,5,6],start:"17:30",age:20,ft:5,inch:10,lb:170,sex:"m",goal:"lean",adj:null,act:1.55,protF:1,gym:"Planet Fitness",city:"",pf:true,cardio:true,threshold:2,sound:true,voice:true,wake:true,restScale:1,shortcut:"Rest Timer",trackFood:true,spPause:true,spResume:true};
 let S={settings:{...DEF},days:{},moves:{},processed:{},notes:[],startK:TODAY,best:0};
 let PH={};
 try{const raw=localStorage.getItem("liftplan");if(raw){const o=JSON.parse(raw);S={...S,...o,settings:{...DEF,...(o.settings||{})}}}}catch(e){}
@@ -618,7 +620,7 @@ function openWO(i){
   if(i==null){i=SESS[sid].ex.findIndex(id=>curSet(id)>=0);if(i<0)i=0}
   const dd=S.days[TODAY];if(!dd.startedAt){dd.startedAt=Date.now();save(TODAY)}clearInterval(W.el);const el=()=>{const s=Math.floor(activeMs(S.days[TODAY])/1000);$("#woTime").textContent=(s>=3600?Math.floor(s/3600)+":"+pad(Math.floor(s/60)%60):Math.floor(s/60))+":"+pad(s%60)};el();W.el=setInterval(el,1000);
   W.i=i;primeVals();$("#wo").classList.add("show");document.body.style.overflow="hidden";renderWO();
-  $("#wo").classList.toggle("paused",!!dd.pausedAt);
+  $("#wo").classList.toggle("paused",!!dd.pausedAt);spDraw();spRefresh();
 }
 function activeMs(d){if(!d||!d.startedAt)return 0;const now=d.pausedAt||Date.now();return Math.max(0,now-d.startedAt-(d.pausedMs||0))}
 function pauseWO(){const d=S.days[TODAY];if(!d||d.pausedAt)return;d.pausedAt=Date.now();if(!Tm.go){d.restLeft=Math.max(0,Tm.end-Date.now());clearInterval(Tm.iv)}save(TODAY);$("#toast").classList.remove("show");$("#wo").classList.add("paused")}
@@ -649,6 +651,7 @@ function logSet(){
   const sid=sessionFor(TODAY),list=SESS[sid].ex,id=list[W.i],e=EX[id],d=S.days[TODAY],cj=curSet(id);if(cj<0)return;
   const pb=prevBest(id),todayBest=Math.max(0,...(d.sets[id]||[]).filter(x=>x&&x.done).map(x=>+x.w||0));
   const a=d.sets[id]||(d.sets[id]=[]);a[cj]={w:e.noW?0:W.w,r:W.r,done:true};if(W.r<e.lo)a[cj].miss=true;save(TODAY);
+  spAfterSet();
   if(!e.noW&&!e.assist&&pb!=null&&W.w>pb&&W.w>todayBest){toast(`New PR · ${esc(e.n)} · ${W.w} lb`,"pr");beep(1046,.12);beep(1318,.12,.14);beep(1568,.25,.28)}
   const more=curSet(id)>=0,nx=list[W.i+1];
   startTimer(restOf(e),more?`${e.n} · set ${cj+2}`:nx?`Next: ${EX[nx].n}`:"Last set done — finish up");
@@ -716,7 +719,7 @@ function startTimer(sec,label){
   $("#twatch").href=`shortcuts://run-shortcut?name=${encodeURIComponent(S.settings.shortcut)}&input=text&text=${sec}`;
   clearInterval(Tm.iv);Tm.iv=setInterval(tick,250);tick();
 }
-function endRest(){clearInterval(Tm.iv);Tm.go=true;$("#dock").classList.remove("resting")}
+function endRest(){clearInterval(Tm.iv);Tm.go=true;$("#dock").classList.remove("resting");spAfterRest()}
 function tick(){
   const left=Math.max(0,Math.round((Tm.end-Date.now())/1000));
   $("#ringT").textContent=Math.floor(left/60)+":"+pad(left%60);
@@ -1025,8 +1028,73 @@ $("#labelIn").addEventListener("change",ev=>{const f=ev.target.files[0];ev.targe
 document.addEventListener("change",ev=>{if(ev.target.id==="pxSel"){PX=ev.target.value;renderHistory()}});
 document.addEventListener("input",ev=>{if(ev.target.id==="fq"){FQ=ev.target.value;renderFoodList()}});
 
+/* ---------- Spotify (Web API, PKCE; each person uses their own Client ID) ---------- */
+const SPK="liftplan-sp",SP={cid:"",rt:null,tok:null,exp:0,st:null,auto:false,busy:false};
+const SP_REDIR=location.origin+location.pathname.replace(/index\.html$/,"");
+const SP_OK=/^https:$/.test(location.protocol)&&!window.claude;
+try{Object.assign(SP,JSON.parse(localStorage.getItem(SPK)||"{}"))}catch(e){}
+const spSave=()=>{try{localStorage.setItem(SPK,JSON.stringify({cid:SP.cid,rt:SP.rt,tok:SP.tok,exp:SP.exp}))}catch(e){}};
+const spOn=()=>SP_OK&&!!SP.rt;
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+async function spConnect(cid){
+  cid=String(cid||"").trim();if(!/^[0-9a-f]{32}$/i.test(cid)){toast("That doesn't look like a Client ID. It's 32 letters and numbers.");return}
+  SP.cid=cid;spSave();
+  const v=b64u(crypto.getRandomValues(new Uint8Array(48))),ch=b64u(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v))),state=b64u(crypto.getRandomValues(new Uint8Array(12)));
+  try{localStorage.setItem("liftplan-spv",JSON.stringify({v,state}))}catch(e){}
+  location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:cid,response_type:"code",redirect_uri:SP_REDIR,code_challenge_method:"S256",code_challenge:ch,state,scope:"user-read-playback-state user-modify-playback-state user-read-currently-playing"});
+}
+async function spCallback(){
+  const q=new URLSearchParams(location.search);if(!q.has("code")&&!q.has("error"))return;
+  let pv={};try{pv=JSON.parse(localStorage.getItem("liftplan-spv")||"{}")}catch(e){}
+  localStorage.removeItem("liftplan-spv");history.replaceState(null,"",location.pathname+"#profile");render();
+  if(q.get("error")||!pv.v||q.get("state")!==pv.state){toast("Spotify wasn't connected. Try again from You.");return}
+  try{const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",code:q.get("code"),redirect_uri:SP_REDIR,client_id:SP.cid,code_verifier:pv.v})});
+    const j=await r.json();if(!r.ok||!j.access_token)throw new Error(j.error_description||j.error||r.status);
+    SP.tok=j.access_token;SP.exp=Date.now()+(j.expires_in||3600)*1000;SP.rt=j.refresh_token;spSave();toast("Spotify connected. Controls show up during workouts.");render();spRefresh()}
+  catch(e){toast("Spotify connection failed: "+esc(String(e.message||e)).slice(0,80))}
+}
+async function spToken(){
+  if(SP.tok&&Date.now()<SP.exp-60000)return SP.tok;if(!SP.rt)return null;
+  try{const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"refresh_token",refresh_token:SP.rt,client_id:SP.cid})});
+    const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===400||r.status===401){SP.rt=null;SP.tok=null;spSave();toast("Spotify signed out. Reconnect it in You.")}return null}
+    SP.tok=j.access_token;SP.exp=Date.now()+(j.expires_in||3600)*1000;if(j.refresh_token)SP.rt=j.refresh_token;spSave();return SP.tok}catch(e){return null}
+}
+async function spApi(method,path=""){
+  const t=await spToken();if(!t)return{err:"auth"};
+  try{const r=await fetch("https://api.spotify.com/v1/me/player"+path,{method,headers:{Authorization:"Bearer "+t}});
+    if(r.status===204)return{ok:true};if(r.status===401){SP.tok=null;spSave();return{err:"auth"}}if(r.status===403)return{err:"premium"};if(r.status===404)return{err:"nodevice"};if(r.status===429)return{err:"slow"};
+    if(!r.ok)return{err:r.status};const tx=await r.text();return{ok:true,j:tx?JSON.parse(tx):null}}catch(e){return{err:"net"}}
+}
+async function spRefresh(){
+  if(!spOn())return spDraw();const r=await spApi("GET");
+  if(r.ok&&r.j&&r.j.item){const it=r.j.item,imgs=(it.album&&it.album.images)||it.images||(it.show&&it.show.images)||[];
+    SP.st={play:!!r.j.is_playing,n:it.name||"",a:(it.artists||[]).map(x=>x.name).join(", ")||(it.show&&it.show.name)||"",img:(imgs[imgs.length-1]||{}).url||""}}
+  else if(r.ok)SP.st={none:true};else if(r.err!=="slow")SP.st={err:r.err};
+  spDraw();
+}
+const SPI={prev:'<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'};
+function spDraw(){
+  const el=$("#spBar");if(!el)return;if(!spOn()){el.classList.add("hide");return}el.classList.remove("hide");const s=SP.st;
+  if(!s||s.none||s.err){el.innerHTML=`<span class="ph" style="display:grid;place-items:center;background:#1DB954"><svg viewBox="0 0 24 24" width="22" height="22" fill="#000"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-9-1a.6.6 0 1 1-.3-1.2c3.9-.9 7.2-.5 9.9 1.1.3.2.4.6.3.9zm1.2-2.7a.8.8 0 0 1-1 .3c-2.7-1.7-6.9-2.2-10.1-1.2a.8.8 0 1 1-.5-1.5c3.7-1.1 8.3-.6 11.4 1.4.4.2.5.7.2 1zm.1-2.8C14.6 9 9.2 8.8 6.1 9.8a.9.9 0 1 1-.6-1.8c3.6-1.1 9.5-.9 13.3 1.4a.9.9 0 1 1-.9 1.5z"/></svg></span>
+    <span class="t"><b>${s&&s.err==="premium"?"Spotify Premium needed":s&&s.err==="auth"?"Spotify signed out":"Nothing playing"}</b><small>${s&&s.err==="premium"?"Pause and skip need Premium":s&&s.err==="auth"?"Reconnect in You":"Start a song in Spotify, then tap play"}</small></span>
+    <button class="pp" data-act="sp" data-c="play" aria-label="Play">${SPI.play}</button>`;return}
+  el.innerHTML=`${s.img?`<img src="${esc(s.img)}" alt="">`:`<span class="ph"></span>`}<span class="t"><b>${esc(s.n)}</b><small>${esc(s.a)}</small></span>
+   <button data-act="sp" data-c="prev" aria-label="Previous song">${SPI.prev}</button><button class="pp" data-act="sp" data-c="${s.play?"pause":"play"}" aria-label="${s.play?"Pause":"Play"}">${s.play?SPI.pause:SPI.play}</button><button data-act="sp" data-c="next" aria-label="Next song">${SPI.next}</button>`;
+}
+async function spCmd(c,quiet){
+  if(!spOn()||SP.busy)return;SP.busy=true;
+  const m={play:["PUT","/play"],pause:["PUT","/pause"],next:["POST","/next"],prev:["POST","/previous"]}[c];
+  if(SP.st&&!SP.st.none&&!SP.st.err&&(c==="play"||c==="pause")){SP.st.play=c==="play";spDraw()}
+  const r=await spApi(m[0],m[1]);SP.busy=false;
+  if(!r.ok&&!quiet){if(r.err==="premium")toast("Spotify only lets Premium accounts pause and skip from other apps.");else if(r.err==="nodevice")toast("Open Spotify and start a song first.");else if(r.err==="auth")toast("Reconnect Spotify in You.")}
+  setTimeout(spRefresh,c==="next"||c==="prev"?700:400);return r.ok;
+}
+async function spAfterSet(){if(!spOn()||!S.settings.spPause)return;if(!SP.st||SP.st.err||SP.st.none)await spRefresh();if(SP.st&&SP.st.play){if(await spCmd("pause",true))SP.auto=true}}
+function spAfterRest(){if(SP.auto&&spOn()&&S.settings.spResume&&$("#wo").classList.contains("show")&&!$("#wo").classList.contains("paused"))spCmd("play",true);SP.auto=false}
+setInterval(()=>{if(spOn()&&!document.hidden&&$("#wo").classList.contains("show"))spRefresh()},6000);
+
 /* ---------- update checker ---------- */
-const APP_V="2026.11.29-10";let NEWV=null;
+const APP_V="2026.11.29-11";let NEWV=null;
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
@@ -1194,6 +1262,12 @@ function renderProfile(){
    <label class="row"><span>Age</span><input inputmode="numeric" data-s="age" value="${esc(s.age)}"></label></div>
   <div class="sec">FOOD</div><div class="card" style="padding:4px 18px">${tg("trackFood","Count calories & food")}<p class="sm mute" style="margin:0 0 12px">${s.trackFood?"Food tab and calorie rings are on.":"Off: the Food tab is hidden and Today shows workout rings only. Your logged food is kept."}</p></div>
   <div class="sec">WORKOUT</div><div class="card" style="padding:4px 18px">${tg("cardio","Include cardio")}${tg("sound","Beep when rest ends")}${tg("voice","Voice alert in AirPods")}${tg("wake","Keep screen on")}</div>
+  <div class="sec">SPOTIFY</div>${!SP_OK?`<div class="card"><p class="sm mute" style="margin:0">Spotify controls work in the home-screen app at <b style="word-break:break-all">${esc(SHARE_URL)}</b>, not in this preview.</p></div>`:spOn()?`<div class="card" style="padding:4px 18px"><div class="row"><span>Status</span><span class="sm" style="color:#1DB954;font-weight:600">Connected</span></div>${tg("spPause","Pause music after each set")}${tg("spResume","Resume when rest ends")}
+   <p class="sm mute" style="margin:8px 0 10px">During workouts a mini player shows the song and artist with previous, play/pause and skip.</p><button class="btn2" data-act="sptest">Test connection</button><button class="btn2" data-act="spdisc" style="color:#FF453A">Disconnect Spotify</button></div>`
+   :`<div class="card"><p class="sm" style="margin:0 0 8px">Show the song and artist, pause, skip, and auto-pause your music after each set. Needs <b>Spotify Premium</b> (Spotify's rule for controlling playback from other apps). One-time setup, about 3 minutes:</p>
+   <ol class="sm" style="padding-left:20px;margin:0"><li>Go to <a href="https://developer.spotify.com/dashboard">developer.spotify.com/dashboard</a> and log in with your Spotify account.</li><li>Tap <b>Create app</b>. Any name and description.</li><li>Redirect URI: <b style="word-break:break-all;user-select:all">${esc(SP_REDIR)}</b> (tap Add).</li><li>Check <b>Web API</b>, agree, and Save.</li><li>Open the app's settings, copy the <b>Client ID</b>, paste it below.</li></ol>
+   <label class="row"><span>Client ID</span><input id="spCid" value="${esc(SP.cid||"")}" placeholder="32 letters/numbers" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+   <button class="cta" data-act="spconnect" style="background:#1DB954;color:#000">Connect Spotify</button><p class="sm mute" style="margin:8px 0 0">Friends you share Lift Plan with do the same steps with their own account. Your login stays on this phone.</p></div>`}
   <div class="sec">APPLE WATCH ALERTS</div><div class="card"><p class="sm" style="margin:0 0 8px">Web apps can't buzz your Watch directly. A one-time Shortcut fixes that — the "Watch timer" button starts a real iPhone timer:</p>
    <ol class="sm" style="padding-left:20px;margin:0"><li>Shortcuts app → <b>+</b> → add <b>Start Timer</b>.</li><li>Set duration to <b>Shortcut Input</b>, unit <b>seconds</b>.</li><li>Name it <b>${esc(s.shortcut)}</b>.</li></ol>
    <label class="row"><span>Shortcut name</span><input data-s="shortcut" value="${esc(s.shortcut)}"></label></div>
@@ -1252,6 +1326,10 @@ document.addEventListener("click",async ev=>{
    case"prok":savePR(true);break;
    case"prfail":savePR(false);break;
    case"xdetail":openXDetail();break;
+   case"sp":spCmd(b.dataset.c);break;
+   case"spconnect":spConnect(($("#spCid")||{}).value);break;
+   case"spdisc":SP.rt=null;SP.tok=null;SP.st=null;spSave();render();toast("Spotify disconnected.");break;
+   case"sptest":await spRefresh();toast(SP.st&&SP.st.n?`Now playing: ${esc(SP.st.n)} · ${esc(SP.st.a)}`:SP.st&&SP.st.err==="premium"?"Connected, but pause and skip need Spotify Premium.":"Connected. Nothing is playing right now.");break;
    case"prev":if(W.i>0){W.i--;primeVals();renderWO()}break;
    case"next":{const n=SESS[sessionFor(TODAY)].ex.length;if(W.i<n-1){W.i++;primeVals();renderWO()}else summary();break}
    case"t+":Tm.end+=15000;Tm.dur+=15;tick();break;
@@ -1323,7 +1401,7 @@ function render(){
 }
 window.addEventListener("scroll",()=>$("#navbar").classList.toggle("show",scrollY>48),{passive:true});
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
-processMisses();render();
+processMisses();render();spCallback();
 (async()=>{
   if(!HAD_DATA){const r=await idbLoad();if(r&&r.S){try{const o=JSON.parse(r.S);if(o&&o.settings){S={...S,...o,settings:{...DEF,...o.settings}};if(!S.food)S.food={};if(!Array.isArray(S.myFoods))S.myFoods=[];try{PH=JSON.parse(r.PH||"{}")||{}}catch(e){}try{localStorage.setItem("liftplan",JSON.stringify(S))}catch(e){}applyProfile();processMisses();render()}}catch(e){}}}
   else idbWrite();
