@@ -265,7 +265,25 @@ body.nofood nav div{grid-template-columns:repeat(3,1fr)}body.nofood nav a[data-v
 .xbar{margin:12px 0}.xbar div{display:flex;justify-content:space-between;font-size:15px}.xbar .tr{height:8px;border-radius:4px;background:#2C2C2E;margin-top:6px;overflow:hidden}.xbar .tr i{display:block;height:100%;border-radius:4px}
 .repgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}.repgrid button{min-height:52px;border-radius:14px;background:var(--card2);border:0;color:var(--ink);font:700 20px var(--rnd)}
 .ladder{margin:10px 0 0}.ladder div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:.5px solid var(--line);font-size:15px}
-.spbar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;margin:0 0 10px;background:var(--card2);border-radius:14px;min-height:54px}.spbar img,.spbar .ph{width:38px;height:38px;border-radius:6px;flex:none;object-fit:cover;background:#333}.spbar .t{flex:1;min-width:0;line-height:1.25}.spbar .t b,.spbar .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spbar .t b{font-size:15px}.spbar .t small{font-size:13px;color:var(--mute)}.spbar button{width:38px;height:38px;border-radius:50%;border:0;background:none;color:var(--ink);display:grid;place-items:center;flex:none;padding:0}.spbar button svg{width:22px;height:22px;fill:currentColor}.spbar .pp{background:var(--ink);color:#000}
+body:has(#wo.show) #updToast{top:calc(env(safe-area-inset-top) + 64px)}
+.spbar{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;padding:8px 6px 12px 8px;margin:0 0 10px;border-radius:16px;background:#1c1c1e;min-height:62px;isolation:isolate}
+.spbar .bg{position:absolute;inset:-30px;z-index:-1;background-size:cover;background-position:center;filter:blur(28px) saturate(1.6) brightness(.55);transform:scale(1.2);transition:background-image .4s}
+.spbar img,.spbar .ph{width:46px;height:46px;border-radius:8px;flex:none;object-fit:cover;background:#2c2c2e;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.spbar .t{flex:1;min-width:0;line-height:1.25;background:none;border:0;color:inherit;text-align:left;padding:0}
+.spbar .t b,.spbar .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spbar .t b{font-size:15px;color:#fff}.spbar .t small{font-size:13px;color:rgba(255,255,255,.7)}
+.spbar .t .lv{display:inline-flex;gap:2px;align-items:flex-end;height:10px;margin-right:6px;vertical-align:0}.spbar .t .lv i{width:3px;background:#1DB954;border-radius:1px;animation:eq .9s ease-in-out infinite}.spbar .t .lv i:nth-child(2){animation-delay:.2s}.spbar .t .lv i:nth-child(3){animation-delay:.4s}
+.spbar.off .lv i{animation:none;height:3px}
+@keyframes eq{0%,100%{height:3px}50%{height:10px}}
+.spbar button.c{width:40px;height:40px;border-radius:50%;border:0;background:none;color:#fff;display:grid;place-items:center;flex:none;padding:0}
+.spbar button.c svg{width:22px;height:22px;fill:currentColor}.spbar button.c:active{transform:scale(.9)}
+.spbar .pp{background:#fff!important;color:#000!important;width:42px!important;height:42px!important}
+.spbar .pr{position:absolute;left:12px;right:12px;bottom:5px;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}.spbar .pr i{display:block;height:100%;background:#fff;border-radius:2px;transition:width 1s linear}
+.npart{width:min(100%,300px);aspect-ratio:1;margin:6px auto 0;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.55);background:#2c2c2e;display:grid;place-items:center}.npart img{width:100%;height:100%;object-fit:cover}
+.npbg{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;filter:blur(40px) saturate(1.5) brightness(.4);transform:scale(1.3);opacity:.9}
+#npWrap{position:relative;isolation:isolate;margin:-6px -20px -10px;padding:6px 20px 10px;overflow:hidden;border-radius:20px 20px 0 0}
+.npbar{height:5px;border-radius:3px;background:rgba(255,255,255,.2);margin:18px 0 6px;overflow:hidden}.npbar i{display:block;height:100%;background:#fff;border-radius:3px;transition:width 1s linear}
+.nptimes{display:flex;justify-content:space-between;font:600 12px var(--rnd);color:rgba(255,255,255,.6)}
+.npc{display:flex;justify-content:center;align-items:center;gap:30px;margin:14px 0 8px}.npc button{border:0;background:none;color:#fff;width:56px;height:56px;display:grid;place-items:center;border-radius:50%;padding:0}.npc button svg{width:34px;height:34px;fill:currentColor}.npc .pp{width:72px;height:72px;background:#fff;color:#000}.npc .pp svg{width:34px;height:34px}.npc button:active{transform:scale(.92)}
 #woTime{font:700 28px var(--rnd);color:var(--acc);font-variant-numeric:tabular-nums}
 .wo-b h2{font-size:30px}
 @media(prefers-reduced-motion:reduce){.rg,.sheet.show>div,#toast.show{animation:none}}
@@ -322,7 +340,7 @@ body.nofood nav div{grid-template-columns:repeat(3,1fr)}body.nofood nav a[data-v
  <div class="wo-h"><span style="display:flex;gap:8px"><button data-act="close" aria-label="Close workout"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button data-act="pause" aria-label="Pause workout"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></span><div style="text-align:center;line-height:1.1"><div id="woTime">0:00</div><div id="woCount" class="sm mute"></div></div><button data-act="finish" style="width:auto;padding:0 18px;border-radius:999px;background:var(--acc);color:#000;border:0;font-weight:700">Finish</button></div>
  <div class="segs" id="woSegs"></div>
  <div class="wo-b" id="woBody"></div>
- <div class="pauseov" id="pauseOv"><div class="eyebrow" style="color:var(--org)">Paused</div><h2 style="font-size:30px;margin:6px 0 4px">Workout paused</h2><p class="mute" id="pauseTxt" style="margin:0 0 22px">The clock and rest timer are stopped. Your sets are saved.</p><button class="cta" data-act="resume">Resume workout</button><button class="ghost" data-act="pauseleave">Leave and come back later</button></div>
+ <div class="pauseov" id="pauseOv"><div class="eyebrow" style="color:var(--org)">Paused</div><h2 style="font-size:30px;margin:6px 0 4px">Workout paused</h2><p class="mute" id="pauseTxt" style="margin:0 0 22px">The clock and rest timer are stopped. Your sets are saved.</p><button class="cta" data-act="resume">Resume workout</button><button class="ghost" data-act="pauseleave">Leave and come back later</button><button class="ghost" data-act="reset" style="color:#FF453A">Started by accident? Reset today</button></div>
  <div class="dock" id="dock"><div class="dock-in">
   <div id="spBar" class="spbar hide" aria-label="Spotify"></div>
   <div class="logui">
@@ -601,8 +619,10 @@ function renderToday(){
       return`<button class="li" data-act="detail" data-id="${id}" data-i="${i}"><div class="thumb" style="width:46px;height:46px">${media(id)}</div><span class="lt"><b>${esc(e.n)}</b><small>${e.sets} × ${e.lo}–${e.hi}${e.unit==="sec"?"s":""}${e.noW?"":" · "+sg.w+" lb"}${sg.up?" ↑":""}</small></span><span class="rt">${done?ring3([{p:done/e.sets,c:CYN}],26,4,0):""}<span class="chev">›</span></span></button>`}).join("")}
       ${S.settings.cardio&&S2.cardio?`<div class="li"><div class="thumb" style="width:46px;height:46px"><svg><use href="#i-run"/></svg></div><span class="lt"><b>Incline walk · ${S2.cardio} min</b><small>3.0–3.4 mph, 10–12% incline</small></span></div>`:""}</div>`;
   }
+  if(d&&(countDone(d)||d.startedAt||d.status==="done"||d.status==="skipped"||(S.moves[TODAY]&&S.moves[TODAY].from===TODAY)))h+=`<button class="ghost" data-act="reset" style="color:#FF453A;margin-top:-4px">Reset today's workout</button>`;
   h+=`<div class="tiles"><div class="tile"><span style="color:${ORG}">Streak</span><b>${streak()}</b><small>workouts</small></div><div class="tile"><span style="color:${CYN}">This week</span><b>${wkDone}/${wkPlan}</b><small>done</small></div><div class="tile"><span style="color:${GRN}">Best</span><b>${S.best||0}</b><small>streak</small></div></div>
   <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile"><span style="color:${CYN}">Water</span><b>${T.water}<small> oz</small></b><small>daily goal</small></div><div class="tile"><span style="color:${GRN}">Steps</span><b>${T.steps},000</b><small>daily goal</small></div></div>
+  ${spOn()?`<div class="list"><button class="li ii" data-act="spopen"><span class="ic" style="background:#1DB954"><svg viewBox="0 0 24 24" style="stroke:#000"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span class="lt"><b>Now Playing</b><small>${SP.st&&SP.st.n?esc(SP.st.n)+" · "+esc(SP.st.a):"Spotify controls"}</small></span><span class="chev">›</span></button></div>`:""}
   <div class="list"><button class="li ii" data-act="prday"><span class="ic" style="background:${ORG}"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span><span class="lt"><b>PR Day</b><small>Test your max on any lift, with a warm-up plan</small></span><span class="chev">›</span></button></div>`;
   $("#v-today").innerHTML=h;
 }
@@ -622,6 +642,16 @@ function openWO(i){
   W.i=i;primeVals();$("#wo").classList.add("show");document.body.style.overflow="hidden";renderWO();
   $("#wo").classList.toggle("paused",!!dd.pausedAt);spDraw();spRefresh();
 }
+function askReset(){const d=S.days[TODAY]||{},n=countDone(d);
+  openSheet(`<h2>Reset today?</h2><p class="mute" style="margin:6px 0 0">Started by accident? This puts today back to how it was this morning.</p>
+   <div class="card" style="margin-top:14px;padding:4px 16px"><ul class="wl"><li><i style="background:#FF453A">✕</i><span>Clears ${n?`${n} logged set${n>1?"s":""}, `:""}the workout clock${d.status==="skipped"?", your \"no gym today\"":""}${d.status==="done"?", the finished workout":""}${S.moves[TODAY]&&S.moves[TODAY].from===TODAY?", the \"train anyway\" session":""} and today's PR attempts</span></li><li><i style="background:#30D158">✓</i><span>Keeps everything you ate today, and every other day</span></li></ul></div>
+   <button class="cta" data-act="doreset" style="background:#FF453A;color:#fff">Reset today's workout</button><button class="ghost" data-act="sheetclose">Cancel</button>`)}
+function resetDay(){const k=TODAY;
+  for(const x in S.moves)if(S.moves[x].from===k)delete S.moves[x];
+  const sid=S.moves[k]?S.moves[k].s:(template()[P(k).getDay()]||null);
+  S.days[k]={session:sid,sets:{},resetAt:Date.now()};S.prs=(S.prs||[]).filter(p=>p.k!==k);
+  clearInterval(Tm.iv);Tm.go=true;SP.auto=false;$("#dock").classList.remove("resting");$("#wo").classList.remove("paused");
+  save(k);save();closeSheet();if($("#wo").classList.contains("show"))closeWO();else render();toast("Today's workout was reset. Your food log is untouched.")}
 function activeMs(d){if(!d||!d.startedAt)return 0;const now=d.pausedAt||Date.now();return Math.max(0,now-d.startedAt-(d.pausedMs||0))}
 function pauseWO(){const d=S.days[TODAY];if(!d||d.pausedAt)return;d.pausedAt=Date.now();if(!Tm.go){d.restLeft=Math.max(0,Tm.end-Date.now());clearInterval(Tm.iv)}save(TODAY);$("#toast").classList.remove("show");$("#wo").classList.add("paused")}
 function resumeWO(){const d=S.days[TODAY];if(!d)return;if(d.pausedAt){d.pausedMs=(d.pausedMs||0)+(Date.now()-d.pausedAt);delete d.pausedAt}
@@ -1068,33 +1098,51 @@ async function spApi(method,path=""){
 async function spRefresh(){
   if(!spOn())return spDraw();const r=await spApi("GET");
   if(r.ok&&r.j&&r.j.item){const it=r.j.item,imgs=(it.album&&it.album.images)||it.images||(it.show&&it.show.images)||[];
-    SP.st={play:!!r.j.is_playing,n:it.name||"",a:(it.artists||[]).map(x=>x.name).join(", ")||(it.show&&it.show.name)||"",img:(imgs[imgs.length-1]||{}).url||""}}
+    SP.st={play:!!r.j.is_playing,n:it.name||"",a:(it.artists||[]).map(x=>x.name).join(", ")||(it.show&&it.show.name)||"",al:(it.album&&it.album.name)||"",img:(imgs[imgs.length-1]||{}).url||"",art:(imgs[0]||{}).url||"",prog:+r.j.progress_ms||0,dur:+it.duration_ms||0,at:Date.now(),dev:(r.j.device&&r.j.device.name)||""}}
   else if(r.ok)SP.st={none:true};else if(r.err!=="slow")SP.st={err:r.err};
   spDraw();
 }
 const SPI={prev:'<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'};
+const spPos=s=>s&&s.dur?Math.min(s.dur,s.prog+(s.play?Date.now()-s.at:0)):0;
+const mmss=ms=>{const t=Math.floor(ms/1000);return Math.floor(t/60)+":"+pad(t%60)};
+const SPLOGO='<svg viewBox="0 0 24 24" width="24" height="24" fill="#1DB954"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-9-1a.6.6 0 1 1-.3-1.2c3.9-.9 7.2-.5 9.9 1.1.3.2.4.6.3.9zm1.2-2.7a.8.8 0 0 1-1 .3c-2.7-1.7-6.9-2.2-10.1-1.2a.8.8 0 1 1-.5-1.5c3.7-1.1 8.3-.6 11.4 1.4.4.2.5.7.2 1zm.1-2.8C14.6 9 9.2 8.8 6.1 9.8a.9.9 0 1 1-.6-1.8c3.6-1.1 9.5-.9 13.3 1.4a.9.9 0 1 1-.9 1.5z"/></svg>';
+function spMsg(s){return s&&s.err==="premium"?["Spotify Premium needed","Pause and skip need Premium"]:s&&s.err==="auth"?["Spotify signed out","Reconnect in You"]:["Nothing playing","Start a song in Spotify"]}
 function spDraw(){
-  const el=$("#spBar");if(!el)return;if(!spOn()){el.classList.add("hide");return}el.classList.remove("hide");const s=SP.st;
-  if(!s||s.none||s.err){el.innerHTML=`<span class="ph" style="display:grid;place-items:center;background:#1DB954"><svg viewBox="0 0 24 24" width="22" height="22" fill="#000"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-9-1a.6.6 0 1 1-.3-1.2c3.9-.9 7.2-.5 9.9 1.1.3.2.4.6.3.9zm1.2-2.7a.8.8 0 0 1-1 .3c-2.7-1.7-6.9-2.2-10.1-1.2a.8.8 0 1 1-.5-1.5c3.7-1.1 8.3-.6 11.4 1.4.4.2.5.7.2 1zm.1-2.8C14.6 9 9.2 8.8 6.1 9.8a.9.9 0 1 1-.6-1.8c3.6-1.1 9.5-.9 13.3 1.4a.9.9 0 1 1-.9 1.5z"/></svg></span>
-    <span class="t"><b>${s&&s.err==="premium"?"Spotify Premium needed":s&&s.err==="auth"?"Spotify signed out":"Nothing playing"}</b><small>${s&&s.err==="premium"?"Pause and skip need Premium":s&&s.err==="auth"?"Reconnect in You":"Start a song in Spotify, then tap play"}</small></span>
-    <button class="pp" data-act="sp" data-c="play" aria-label="Play">${SPI.play}</button>`;return}
-  el.innerHTML=`${s.img?`<img src="${esc(s.img)}" alt="">`:`<span class="ph"></span>`}<span class="t"><b>${esc(s.n)}</b><small>${esc(s.a)}</small></span>
-   <button data-act="sp" data-c="prev" aria-label="Previous song">${SPI.prev}</button><button class="pp" data-act="sp" data-c="${s.play?"pause":"play"}" aria-label="${s.play?"Pause":"Play"}">${s.play?SPI.pause:SPI.play}</button><button data-act="sp" data-c="next" aria-label="Next song">${SPI.next}</button>`;
+  const el=$("#spBar");if(el){if(!spOn())el.classList.add("hide");else{el.classList.remove("hide");const s=SP.st,ok=s&&!s.none&&!s.err;
+    el.classList.toggle("off",!ok||!s.play);
+    if(!ok){const[m1,m2]=spMsg(s);el.innerHTML=`<span class="ph" style="display:grid;place-items:center">${SPLOGO}</span><span class="t"><b>${m1}</b><small>${m2}</small></span><button class="c pp" data-act="sp" data-c="play" aria-label="Play">${SPI.play}</button>`}
+    else el.innerHTML=`<div class="bg" style="background-image:url('${esc(s.art||s.img)}')"></div>${s.img?`<img src="${esc(s.img)}" alt="">`:`<span class="ph"></span>`}
+     <button class="t" data-act="spopen" aria-label="Open now playing"><b>${esc(s.n)}</b><small><span class="lv"><i></i><i></i><i></i></span>${esc(s.a)}</small></button>
+     <button class="c" data-act="sp" data-c="prev" aria-label="Previous song">${SPI.prev}</button><button class="c pp" data-act="sp" data-c="${s.play?"pause":"play"}" aria-label="${s.play?"Pause":"Play"}">${s.play?SPI.pause:SPI.play}</button><button class="c" data-act="sp" data-c="next" aria-label="Next song">${SPI.next}</button>
+     <div class="pr"><i id="spPr" style="width:${s.dur?spPos(s)/s.dur*100:0}%"></i></div>`}}
+  if($("#npWrap"))spSheet(true);
 }
+function spSheet(update){const s=SP.st,ok=s&&!s.none&&!s.err;
+  const inner=ok?`<div class="npbg" style="background-image:url('${esc(s.art||s.img)}')"></div>
+   <div style="display:flex;align-items:center;gap:8px;justify-content:center;margin:2px 0 14px">${SPLOGO}<span class="sm" style="font-weight:600;color:rgba(255,255,255,.75)">${s.dev?"Playing on "+esc(s.dev):"Spotify"}</span></div>
+   <div class="npart">${s.art?`<img src="${esc(s.art)}" alt="">`:SPLOGO}</div>
+   <h2 style="margin:20px 0 2px;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.n)}</h2><p style="margin:0;color:rgba(255,255,255,.7);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.a)}${s.al?` · ${esc(s.al)}`:""}</p>
+   <div class="npbar"><i id="npPr" style="width:${s.dur?spPos(s)/s.dur*100:0}%"></i></div><div class="nptimes"><span id="npCur">${mmss(spPos(s))}</span><span>-${mmss(Math.max(0,s.dur-spPos(s)))}</span></div>
+   <div class="npc"><button data-act="sp" data-c="prev" aria-label="Previous song">${SPI.prev}</button><button class="pp" data-act="sp" data-c="${s.play?"pause":"play"}" aria-label="${s.play?"Pause":"Play"}">${s.play?SPI.pause:SPI.play}</button><button data-act="sp" data-c="next" aria-label="Next song">${SPI.next}</button></div>`
+   :`<div style="text-align:center;padding:30px 0 10px">${SPLOGO.replace(/24/g,"56")}<h2 style="margin-top:12px">${spMsg(s)[0]}</h2><p class="mute">${spMsg(s)[1]}</p><button class="cta" data-act="sp" data-c="play" style="background:#1DB954;color:#000">Play</button></div>`;
+  const tail=`<div class="card" style="padding:4px 16px;margin-top:10px;background:rgba(255,255,255,.08)"><label class="row"><span>Pause after each set</span><input type="checkbox" class="tog" data-s="spPause" ${S.settings.spPause?"checked":""}></label><label class="row" style="border:0"><span>Resume when rest ends</span><input type="checkbox" class="tog" data-s="spResume" ${S.settings.spResume?"checked":""}></label></div>`;
+  if(update){const w=$("#npInner");if(w)w.innerHTML=inner;return}
+  openSheet(`<div id="npWrap"><div id="npInner">${inner}</div>${tail}</div>`)}
+setInterval(()=>{const s=SP.st;if(!s||!s.play||!s.dur)return;const p=spPos(s),f=p/s.dur*100;const a=$("#spPr");if(a)a.style.width=f+"%";const b=$("#npPr");if(b){b.style.width=f+"%";$("#npCur").textContent=mmss(p);b.parentNode.nextElementSibling.lastElementChild.textContent="-"+mmss(Math.max(0,s.dur-p))}if(p>=s.dur&&!SP.busy&&Date.now()-s.at>1500){s.at=Date.now();spRefresh()}},1000);
 async function spCmd(c,quiet){
   if(!spOn()||SP.busy)return;SP.busy=true;
   const m={play:["PUT","/play"],pause:["PUT","/pause"],next:["POST","/next"],prev:["POST","/previous"]}[c];
-  if(SP.st&&!SP.st.none&&!SP.st.err&&(c==="play"||c==="pause")){SP.st.play=c==="play";spDraw()}
+  if(SP.st&&!SP.st.none&&!SP.st.err){if(c==="play"||c==="pause"){SP.st.prog=spPos(SP.st);SP.st.at=Date.now();SP.st.play=c==="play"}else{SP.st.prog=0;SP.st.at=Date.now()}spDraw()}
   const r=await spApi(m[0],m[1]);SP.busy=false;
   if(!r.ok&&!quiet){if(r.err==="premium")toast("Spotify only lets Premium accounts pause and skip from other apps.");else if(r.err==="nodevice")toast("Open Spotify and start a song first.");else if(r.err==="auth")toast("Reconnect Spotify in You.")}
   setTimeout(spRefresh,c==="next"||c==="prev"?700:400);return r.ok;
 }
 async function spAfterSet(){if(!spOn()||!S.settings.spPause)return;if(!SP.st||SP.st.err||SP.st.none)await spRefresh();if(SP.st&&SP.st.play){if(await spCmd("pause",true))SP.auto=true}}
 function spAfterRest(){if(SP.auto&&spOn()&&S.settings.spResume&&$("#wo").classList.contains("show")&&!$("#wo").classList.contains("paused"))spCmd("play",true);SP.auto=false}
-setInterval(()=>{if(spOn()&&!document.hidden&&$("#wo").classList.contains("show"))spRefresh()},6000);
+setInterval(()=>{if(spOn()&&!document.hidden&&($("#wo").classList.contains("show")||$("#npWrap")))spRefresh()},5000);
 
 /* ---------- update checker ---------- */
-const APP_V="2026.11.29-11";let NEWV=null;
+const APP_V="2026.11.29-12";let NEWV=null;
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
@@ -1314,6 +1362,8 @@ document.addEventListener("click",async ev=>{
    case"misspick":{closeSheet();W.r=+b.dataset.n;logSet();break}
    case"dropw":W.w=MISSW;renderWO();$("#toast").classList.remove("show");break;
    case"pause":pauseWO();break;
+   case"reset":askReset();break;
+   case"doreset":resetDay();break;
    case"resume":resumeWO();break;
    case"pauseleave":closeWO();break;
    case"pr":if(e)openPR(id);break;
@@ -1327,6 +1377,7 @@ document.addEventListener("click",async ev=>{
    case"prfail":savePR(false);break;
    case"xdetail":openXDetail();break;
    case"sp":spCmd(b.dataset.c);break;
+   case"spopen":spRefresh();spSheet();break;
    case"spconnect":spConnect(($("#spCid")||{}).value);break;
    case"spdisc":SP.rt=null;SP.tok=null;SP.st=null;spSave();render();toast("Spotify disconnected.");break;
    case"sptest":await spRefresh();toast(SP.st&&SP.st.n?`Now playing: ${esc(SP.st.n)} · ${esc(SP.st.a)}`:SP.st&&SP.st.err==="premium"?"Connected, but pause and skip need Spotify Premium.":"Connected. Nothing is playing right now.");break;
