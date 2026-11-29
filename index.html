@@ -263,6 +263,9 @@ button{transition:transform .12s ease,opacity .12s}button:active{transform:scale
 @media(prefers-reduced-motion:reduce){.rg,.sheet.show>div,#toast.show{animation:none}}
 @media(max-width:370px){.act{grid-template-columns:1fr;justify-items:center}.leg b{font-size:22px}}
 .grab{position:relative;cursor:grab}.grab::after{content:"";position:absolute;inset:-16px -80px}#sheetIn{overscroll-behavior:contain;touch-action:pan-y}
+.row .tog,input.tog{-webkit-appearance:none;appearance:none;width:51px;height:31px;min-height:31px;max-width:none;padding:0;margin:0;border:0;border-radius:999px;background:#39393D;position:relative;flex:none;cursor:pointer;transition:background .2s}
+.row .tog::after,input.tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:left .2s}
+.row .tog:checked,input.tog:checked{background:#30D158}.row .tog:checked::after,input.tog:checked::after{left:22px}
 </style>
 </head>
 <body>
@@ -919,7 +922,7 @@ document.addEventListener("change",ev=>{if(ev.target.id==="pxSel"){PX=ev.target.
 document.addEventListener("input",ev=>{if(ev.target.id==="fq"){FQ=ev.target.value;renderFoodList()}});
 
 /* ---------- update checker ---------- */
-const APP_V="2026.11.29-7";let NEWV=null;
+const APP_V="2026.11.29-8";let NEWV=null;
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
