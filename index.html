@@ -378,7 +378,7 @@ body:has(#wo.show) #updToast{top:calc(env(safe-area-inset-top) + 64px)}
 <div class="sheet" id="sheet"><div id="sheetIn"></div></div>
 <input type="file" id="photoIn" accept="image/*" class="hide">
 <input type="file" id="bkIn" accept="application/json,.json" class="hide">
-<input type="file" id="labelIn" accept="image/*" capture="environment" class="hide">
+<input type="file" id="labelIn" accept="image/*" class="hide">
 
 <script>
 {
@@ -853,40 +853,63 @@ const FOODS=[
 {id:"freddy",n:"Freddy's",loc:"Rogers",src:"FatSecret brand page (copies the chain's published US numbers)",url:"https://foods.fatsecret.com/calories-nutrition/freddys-frozen-custard",items:[["Single Steakburger (no cheese)", 380, 24, 30, 12], ["Cheesesingle", 430, 26, 31, 22], ["Original Double Cheeseburger", 670, 48, 32, 38], ["Cheesetriple", 910, 70, 33, 54], ["Double Steakburger (no cheese)", 570, 43, 30, 29], ["Bacon & Cheese Double", 760, 55, 33, 44], ["California Style Double", 750, 49, 36, 45], ["Patty Melt Double", 780, 52, 40, 44], ["Single Cheeseburger, Lettuce-Wrapped", 280, 24, 3, 19], ["Chicken Tenders (Regular)", 420, 35, 29, 17], ["Chicken Tenders (Large)", 690, 58, 49, 29], ["Grilled Chicken Club", 530, 35, 31, 29], ["Grilled Chicken Bowl", 420, 37, 10, 27], ["Spicy Chicken Sandwich", 570, 32, 44, 29], ["Freddy's Fries (Regular)", 400, 7, 48, 21], ["Freddy's Fries (Large)", 520, 7, 62, 27], ["Cheese Fries (Regular)", 470, 6, 53, 26], ["Tots (Regular)", 530, 3, 39, 40], ["Hot Dog", 420, 15, 35, 24], ["Vanilla Concrete (Mini)", 500, 11, 50, 25], ["Vanilla Concrete (Regular)", 830, 19, 83, 42], ["Chocolate Concrete (Mini)", 500, 14, 55, 25], ["OREO Double Trouble Concrete (Regular)", 1040, 20, 113, 50], ["Vanilla Cone (Single)", 360, 9, 39, 17], ["Vanilla Shake (Mini)", 560, 14, 54, 28], ["Fry Sauce", 120, 0, 4, 12]]},
 {id:"dave",n:"Dave's Hot Chicken",loc:"Rogers",src:"FatSecret brand page (copies the chain's published US numbers)",url:"https://foods.fatsecret.com/calories-nutrition/daves-hot-chicken",items:[["Slider (1)", 680, 31, 42, 43, 1, "sliders"], ["Tender (1)", 490, 25, 30, 29, 1, "tenders"], ["Combo #3: slider, tender, fries", 1490, 62, 130, 79], ["French Fries", 440, 6, 58, 20], ["Cheese Fries", 460, 6, 60, 22], ["Mac & Cheese", 290, 14, 25, 16], ["Kale Slaw", 270, 2, 8, 26], ["Dave's Sauce (cup)", 180, 0, 2, 18]]},
 {id:"five",n:"Five Guys",loc:"Maple Grove",src:"FatSecret brand page (copies the chain's published US numbers)",url:"https://foods.fatsecret.com/calories-nutrition/five-guys",items:[["Cheeseburger (2 patties)", 980, 47, 40, 55], ["Bacon Cheeseburger, Bunless", 660, 44, 1, 53], ["Grilled Cheese", 470, 18, 41, 26], ["Little Fries", 530, 8, 72, 23], ["Regular Fries", 953, 15, 131, 41], ["Large Fries", 1314, 20, 181, 57], ["Little Cajun Fries", 540, 8, 75, 28], ["Vanilla Shake", 670, 13, 84, 32], ["Bacon (2 pieces)", 70, 5, 0, 6], ["Cheese (1 slice)", 70, 3, 1, 6]]},
-{id:"eg",n:"Erbert & Gerbert's",loc:"Otsego",src:"FatSecret brand page (copies the chain's published US numbers)",url:"https://foods.fatsecret.com/calories-nutrition/erbert-and-gerberts",items:[["Narmer", 719, 33, 69, 36], ["Girf", 749, 42, 69, 34], ["Tappy", 758, 31, 71, 40], ["Flash", 900, 38, 68, 53], ["Northern Cheesesteak", 670, 35, 66, 32], ["Titan", 758, 28, 87, 33], ["Boney Billy (Honey Wheat)", 664, 34, 69, 27], ["Southwest Chili (Bowl)", 375, 26, 38, 12], ["Home-style Beef Chili (Cup)", 230, 12, 19, 13], ["MN Wild Rice & Chicken Soup (Cup)", 230, 13, 19, 11], ["Mac & Cheese (Bowl)", 450, 23, 39, 24], ["Lasagna (Bowl)", 510, 27, 41, 26], ["Chocolate Chunk Cookie", 320, 4, 43, 15]]}
+{id:"eg",n:"Erbert & Gerbert's",loc:"Otsego",src:"FatSecret brand page (copies the chain's published US numbers)",url:"https://foods.fatsecret.com/calories-nutrition/erbert-and-gerberts",items:[["Narmer", 719, 33, 69, 36], ["Girf", 749, 42, 69, 34], ["Tappy", 758, 31, 71, 40], ["Flash", 900, 38, 68, 53], ["Northern Cheesesteak", 670, 35, 66, 32], ["Titan", 758, 28, 87, 33], ["Boney Billy (Honey Wheat)", 664, 34, 69, 27], ["Southwest Chili (Bowl)", 375, 26, 38, 12], ["Home-style Beef Chili (Cup)", 230, 12, 19, 13], ["MN Wild Rice & Chicken Soup (Cup)", 230, 13, 19, 11], ["Mac & Cheese (Bowl)", 450, 23, 39, 24], ["Lasagna (Bowl)", 510, 27, 41, 26], ["Chocolate Chunk Cookie", 320, 4, 43, 15]]},
+{id:"rb",n:"Red Bull",src:"Red Bull US nutrition (8.4 oz editions); 12/16 oz from FatSecret and retailer labels",url:"https://www.redbull.com/us-en/energydrink/red-bull-calories",items:[["Red Bull Original (8.4 oz)", 110, 0, 28, 0, 0, "", {"caf": 80, "sug": 27, "sod": 105}], ["Red Bull Original (12 oz)", 160, 0, 40, 0, 0, "", {"caf": 114, "sug": 39}], ["Red Bull Original (16 oz)", 210, 0, 54, 0, 0, "", {"caf": 151}], ["Red Bull Sugarfree (8.4 oz)", 10, 0, 2, 0, 0, "", {"caf": 80, "sug": 0}], ["Red Bull Sugarfree (12 oz)", 20, 0, 3, 0, 0, "", {"caf": 114, "sug": 0}], ["Red Bull Zero (12 oz)", 15, 0, 3, 0, 0, "", {"caf": 114, "sug": 0}], ["Red Edition, Watermelon (8.4 oz)", 110, 0, 28, 0, 0, "", {"caf": 80, "sug": 27}], ["Red Edition, Watermelon (12 oz)", 160, 0, 40, 0, 0, "", {"caf": 114, "sug": 39}], ["Yellow Edition, Tropical (8.4 oz)", 110, 0, 28, 0, 0, "", {"caf": 80, "sug": 27}], ["Yellow Edition, Tropical (12 oz)", 160, 0, 40, 0, 0, "", {"caf": 114, "sug": 39}], ["Blue Edition, Blueberry (8.4 oz)", 110, 0, 28, 0, 0, "", {"caf": 80, "sug": 27}], ["Blue Edition, Blueberry (12 oz)", 160, 0, 40, 0, 0, "", {"caf": 114, "sug": 39}], ["Green Edition, Dragon Fruit (8.4 oz)", 110, 0, 28, 0, 0, "", {"caf": 80, "sug": 27}], ["Green Edition, Dragon Fruit (12 oz)", 160, 0, 40, 0, 0, "", {"caf": 114, "sug": 39}], ["Sea Blue Edition, Juneberry (8.4 oz)", 110, 0, 28, 0, 0, "", {"caf": 80, "sug": 27}], ["Sea Blue Edition, Juneberry (12 oz)", 160, 0, 40, 0, 0, "", {"caf": 114, "sug": 39}], ["Coconut Edition, Coconut Berry (8.4 oz)", 110, 0, 28, 0, 0, "", {"caf": 80, "sug": 27}], ["Coconut Edition, Coconut Berry (12 oz)", 160, 0, 40, 0, 0, "", {"caf": 114, "sug": 39}], ["Amber Edition, Strawberry Apricot (8.4 oz)", 110, 0, 28, 0, 0, "", {"caf": 80, "sug": 27}], ["Amber Edition, Strawberry Apricot (12 oz)", 160, 0, 40, 0, 0, "", {"caf": 114, "sug": 39}], ["Peach Edition, Peach-Nectarine (8.4 oz)", 110, 0, 28, 0, 0, "", {"caf": 80, "sug": 27}], ["Peach Edition, Peach-Nectarine (12 oz)", 160, 0, 40, 0, 0, "", {"caf": 114, "sug": 39}], ["Summer Edition, Sudachi Lime (8.4 oz)", 110, 0, 28, 0, 0, "", {"caf": 80, "sug": 27}], ["Summer Edition, Sudachi Lime (12 oz)", 160, 0, 40, 0, 0, "", {"caf": 114, "sug": 39}], ["Summer Edition Sugarfree (8.4 oz)", 10, 0, 3, 0, 0, "", {"caf": 80, "sug": 0}], ["Sea Blue Edition Sugarfree (8.4 oz)", 10, 0, 3, 0, 0, "", {"caf": 80, "sug": 0}], ["Pink Edition Sugarfree (8.4 oz)", 10, 0, 3, 0, 0, "", {"caf": 80, "sug": 0}], ["Lime Edition Sugarfree (8.4 oz)", 10, 0, 3, 0, 0, "", {"caf": 80, "sug": 0}]]},
+{id:"nrg",n:"Energy Drinks",src:"Retailer nutrition labels and FatSecret; caffeine from brand labels",url:"https://foods.fatsecret.com/calories-nutrition/celsius",items:[["Monster Energy Original (16 oz)", 210, 0, 54, 0, 0, "", {"caf": 160, "sug": 54}], ["Monster Zero Ultra (16 oz)", 10, 0, 6, 0, 0, "", {"caf": 140, "sug": 0, "sod": 380}], ["Monster Ultra, any flavor (16 oz)", 10, 0, 6, 0, 0, "", {"caf": 140, "sug": 0}], ["Juice Monster Pipeline Punch (16 oz)", 190, 0, 47, 0, 0, "", {"caf": 160}], ["Juice Monster Mango Loco (16 oz)", 190, 0, 47, 0, 0, "", {"caf": 160}], ["Celsius (12 oz) Sparkling, any flavor", 10, 0, 2, 0, 0, "", {"caf": 200, "sug": 0}], ["Celsius Peach Vibe (12 oz)", 10, 0, 0, 0, 0, "", {"caf": 200, "sug": 0}], ["Celsius Arctic Vibe (12 oz)", 10, 0, 0, 0, 0, "", {"caf": 200, "sug": 0}], ["Celsius Kiwi Guava (12 oz)", 10, 0, 0, 0, 0, "", {"caf": 200, "sug": 0}], ["Celsius Sparkling Orange (12 oz)", 10, 0, 0, 0, 0, "", {"caf": 200, "sug": 0}], ["Celsius Essentials (16 oz)", 15, 0, 4, 0, 0, "", {"caf": 270, "sug": 0}], ["Bang Energy, any flavor (16 oz)", 0, 0, 0, 0, 0, "", {"caf": 300, "sug": 0, "sod": 40}], ["C4 Energy, any flavor (16 oz)", 0, 0, 0, 0, 0, "", {"caf": 200, "sug": 0}], ["Reign Total Body Fuel (16 oz)", 10, 0, 3, 0, 0, "", {"caf": 300, "sug": 0}], ["Alani Nu Energy (12 oz)", 10, 0, 3, 0, 0, "", {"caf": 200, "sug": 0}], ["Prime Energy (12 oz)", 10, 0, 3, 0, 0, "", {"caf": 200, "sug": 0}], ["GHOST Energy (16 oz)", 10, 0, 2, 0, 0, "", {"caf": 200, "sug": 0}], ["GHOST Energy Tropical Mango (16 oz)", 5, 0, 1, 0, 0, "", {"caf": 200, "sug": 0}], ["Bloom Sparkling Energy (12 oz)", 15, 0, 4, 0, 0, "", {"caf": 180, "sug": 0}], ["Rockstar Original (16 oz)", 260, 0, 63, 0, 0, "", {"caf": 160, "sug": 63, "sod": 85}], ["Rockstar Pure Zero (16 oz)", 20, 0, 5, 0, 0, "", {"caf": 240, "sug": 0}], ["NOS High Performance (16 oz)", 210, 0, 54, 0, 0, "", {"caf": 160, "sug": 54}], ["Full Throttle (16 oz)", 220, 0, 58, 0, 0, "", {"caf": 160, "sug": 58}], ["AMP Original (16 oz)", 220, 0, 56, 0, 0, "", {"caf": 142, "sug": 56}], ["5-hour Energy shot", 4, 0, 1, 0, 0, "", {"caf": 200, "sug": 0}], ["ZOA Energy (12 oz)", 15, 0, 4, 0, 0, "", {"caf": 160, "sug": 0}]]},
+{id:"supp",n:"Supplements",src:"Product labels (GHOST via FatSecret/iHerb)",url:"https://foods.fatsecret.com/calories-nutrition/ghost",items:[["GHOST Pump pre-workout (1 scoop)", 0, 0, 0, 0, 0, "", {"caf": 0, "sug": 0}], ["GHOST Pump pre-workout (2 scoops)", 5, 0, 1, 0, 0, "", {"caf": 0, "sug": 0}], ["GHOST Legend pre-workout (1 scoop)", 10, 0, 2, 0, 0, "", {"sug": 0}], ["GHOST pre-workout, Blue Raspberry (1 scoop)", 5, 0, 1, 0, 0, "", {"sod": 35}], ["Creatine monohydrate (5 g)", 0, 0, 0, 0, 0, "", {"caf": 0}], ["GHOST Whey Protein (1 scoop)", 130, 25, 4, 1.5], ["GHOST Whey, Oreo (1 scoop)", 150, 25, 7, 2], ["GHOST Whey, Chips Ahoy (1 scoop)", 160, 25, 7, 3], ["GHOST Whey, Cinnabon (1 scoop)", 150, 25, 7, 2], ["GHOST Whey Clear Isolate (1 scoop)", 100, 25, 1, 0], ["GHOST Protein Bar, Cookie Dough", 250, 20, 24, 13], ["GHOST Amino (1 scoop)", 10, 0, 2, 0], ["GHOST Hydration (1 scoop)", 5, 0, 2, 0], ["GHOST Greens (1 scoop)", 30, 0, 7, 0], ["GHOST Burn (1 scoop)", 5, 0, 2, 0], ["Optimum Nutrition Gold Standard Whey (1 scoop)", 120, 24, 3, 1.5], ["Premier Protein Shake (11 oz)", 160, 30, 5, 3]]},
+{id:"quiz",n:"Quiznos",src:"FatSecret brand page (copies the chain's published US numbers)",url:"https://foods.fatsecret.com/calories-nutrition/quiznos",items:[["Classic Italian (Small)", 480, 20, 39, 27], ["Classic Italian (Medium)", 970, 40, 79, 56], ["Ultimate Turkey Club (Small)", 360, 24, 37, 14], ["Turkey Ranch & Swiss (Medium)", 770, 41, 75, 35], ["French Dip (Small)", 360, 20, 41, 14], ["Italian Meatball (Small)", 440, 22, 39, 22], ["Tuna Melt (Small)", 310, 19, 37, 11], ["Tuna Melt (Medium)", 610, 39, 74, 21], ["Mushroom Philly (Medium)", 770, 25, 80, 42], ["Mushroom Philly (Large)", 1150, 37, 120, 63], ["Lobster & Seafood Salad Sub (Small)", 330, 11, 38, 17], ["Lobster & Seafood Salad Sub (Medium)", 560, 21, 77, 22], ["Ham, Egg & Cheddar Sub", 320, 19, 35, 12], ["Ham, Egg & Cheddar Biscuit", 460, 19, 37, 26], ["Steak, Egg & Cheddar Sub", 330, 21, 35, 12], ["Bacon, Egg & Cheddar Sammie", 350, 18, 29, 18], ["Bacon, Egg & Cheddar Biscuit", 490, 18, 37, 29], ["Sausage, Egg & Cheddar Sammie", 470, 18, 28, 31], ["Egg & Cheddar Sammie", 360, 16, 29, 18], ["Chef Salad w/ Honey Mustard", 640, 35, 20, 47], ["Classic Italian Salad w/ Red Wine Vinaigrette", 740, 31, 19, 60], ["Apple Harvest Chicken Salad", 530, 19, 50, 3], ["Broccoli Cheese Soup (Regular)", 150, 6, 13, 13], ["Chocolate Chunk Cookie", 370, 5, 53, 18], ["Oatmeal Raisin Cookie", 340, 6, 52, 13], ["White Chocolate Macadamia Cookie", 380, 5, 49, 19], ["Chipotle Mayo (Medium sub)", 260, 0, 1, 28], ["Zesty Grille Sauce (Medium sub)", 80, 1, 19, 0], ["Peppercorn Sauce (Medium sub)", 290, 1, 3, 31], ["Coca-Cola (20 oz)", 220, 0, 55, 0], ["Coca-Cola (32 oz)", 350, 0, 89, 0]]}
 ];
 const MEALS=["Breakfast","Lunch","Dinner","Snacks"];
-const XN=[["sod","Sodium","mg"],["chol","Cholesterol","mg"],["sat","Saturated fat","g"],["sug","Sugar","g"],["fib","Fiber","g"]];
+const XN=[["caf","Caffeine","mg"],["sod","Sodium","mg"],["chol","Cholesterol","mg"],["sat","Saturated fat","g"],["sug","Sugar","g"],["fib","Fiber","g"]];
 const pickX=it=>{const o={};for(const[k]of XN)if(it&&it[k]!=null&&it[k]!==""&&isFinite(+it[k]))o[k]=+it[k];return o};
-function xLimits(){const T=targets();return{sod:[2300,"max"],chol:[300,"max"],sat:[Math.round(T.kcal*.1/9),"max"],sug:[50,"max (added sugar)"],fib:[Math.round(T.kcal/1000*14),"goal"]}}
+function xLimits(){const T=targets();return{caf:[400,"max"],sod:[2300,"max"],chol:[300,"max"],sat:[Math.round(T.kcal*.1/9),"max"],sug:[50,"max (added sugar)"],fib:[Math.round(T.kcal/1000*14),"goal"]}}
 const foodDay=k=>(S.food&&S.food[k])||[];
 const sumFood=l=>l.reduce((a,e)=>{const q=+e.q||0;a.cal+=e.cal*q;a.p+=e.p*q;a.c+=e.c*q;a.f+=e.f*q;return a},{cal:0,p:0,c:0,f:0});
 const autoMeal=()=>{const h=new Date().getHours()+new Date().getMinutes()/60;return h<10.5?"Breakfast":h<15?"Lunch":h<21?"Dinner":"Snacks"};
 const fmtQ=n=>String(Math.round(n*100)/100);
 let FD=TODAY,FCH="recent",FQ="",Q=null,LF=null;
-const asItem=(a,ch)=>({n:a[0],cal:a[1],p:a[2],c:a[3],f:a[4],pcs:a[5]||0,unit:a[5]?(a[6]||"pieces"):"",src:ch.n});
-function recentFoods(){const seen=new Set(),out=[];for(const k of Object.keys(S.food).sort().reverse())for(const e of [...S.food[k]].reverse()){const key=e.n+"|"+e.src;if(!seen.has(key)){seen.add(key);out.push({n:e.n,cal:e.cal,p:e.p,c:e.c,f:e.f,pcs:e.pcs||0,unit:e.unit||"",spc:e.spc||0,src:e.src,sv:e.sv||"",...pickX(e)})}if(out.length>=25)return out}return out}
+const asItem=(a,ch)=>({n:a[0],cal:a[1],p:a[2],c:a[3],f:a[4],pcs:a[5]||0,unit:a[5]?(a[6]||"pieces"):"",src:ch.n,...(a[7]||{})});
+function recentFoods(){const seen=new Set(),out=[];for(const k of Object.keys(S.food).sort().reverse())for(const e of [...S.food[k]].reverse()){const key=e.n+"|"+e.src;if(!seen.has(key)){seen.add(key);out.push({n:e.n,cal:e.cal,p:e.p,c:e.c,f:e.f,pcs:e.pcs||0,unit:e.unit||"",spc:e.spc||0,sg:e.sg||0,src:e.src,sv:e.sv||"",...pickX(e)})}if(out.length>=25)return out}return out}
+const ALIAS={mcd:"mcdonalds mcds mickey ds",bk:"burger king",wen:"wendys",tb:"taco bell",dq:"dairy queen",cfa:"chick fil a chickfila",chip:"chipotle",sub:"subway",kfc:"kentucky fried chicken",culv:"culvers",arby:"arbys",jj:"jimmy johns",wing:"wingstop wing stop",bww:"buffalo wild wings bdubs b dubs",apple:"applebees",tj:"taco johns",caribou:"caribou coffee",dom:"dominos pizza",canes:"raising canes",jm:"jersey mikes",freddy:"freddys",dave:"daves hot chicken",five:"five guys",eg:"erbert gerberts",noodles:"noodles company",quiz:"quiznos",rb:"red bull redbull energy drink",nrg:"energy drink drinks",supp:"supplement preworkout pre workout protein powder"};
+const SYN={nuggs:"nugget",nug:"nugget",fry:"fries",frys:"fries",coke:"coca cola",chkn:"chicken",chix:"chicken",sando:"sandwich",sammich:"sandwich",sandwhich:"sandwich",bfast:"breakfast",preworkout:"pre workout",cheeseburgr:"cheeseburger",burgr:"burger",redbull:"red bull",bdubs:"buffalo wild wings",pb:"peanut butter",oj:"orange juice",mcchicken:"mcchicken",blizard:"blizzard",oreo:"oreo"};
+const nrm=s=>String(s||"").toLowerCase().replace(/[’']/g,"").replace(/&/g," and ").replace(/(\d)\s*(pc|pcs|piece|pieces|ct|count)\b/g,"$1 pc").replace(/[^a-z0-9.]+/g," ").replace(/\s+/g," ").trim();
+const stem=w=>w.length>4?w.replace(/ies$/,"y").replace(/(ches|shes|xes)$/,m=>m.slice(0,-2)).replace(/s$/,""):w.length>3?w.replace(/s$/,""):w;
+function lev(a,b,mx){if(Math.abs(a.length-b.length)>mx)return mx+1;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));lo=Math.min(lo,c[j])}if(lo>mx)return mx+1;p=c}return p[b.length]}
+const words=s=>nrm(s).split(" ").filter(Boolean).map(stem);
+let IDX=null;
+function foodIndex(){if(IDX)return IDX;IDX=[];for(const ch of FOODS){const cw=words(ch.n+" "+ch.id+" "+(ALIAS[ch.id]||""));for(const a of ch.items){const it=asItem(a,ch);IDX.push({it,nw:words(it.n),cw,nn:nrm(it.n)})}}return IDX}
+function tokScore(t,ws){let b=0;const num=/^\d/.test(t);for(const w of ws){let s=0;if(w===t)s=3;else if(w.startsWith(t)&&(t.length>=2||num))s=2.2;else if(!num&&t.length>=4&&w.includes(t))s=1.5;else if(!num&&t.length>=4&&w.length>=3){const mx=t.length>=5&&w[0]===t[0]?2:1,d=lev(t,w.slice(0,t.length+2),mx);if(d<=mx)s=d===1?1.2:.9}if(s>b)b=s;if(b===3)break}return b}
+function useCounts(){const m={};for(const k in S.food)for(const e of S.food[k]){const key=e.n+"|"+e.src;m[key]=(m[key]||0)+1}return m}
+let USE=null,CLOSE=0;
+function searchFoods(q){
+  let toks=nrm(q).split(" ").filter(Boolean).flatMap(t=>(SYN[t]||t).split(" ")).map(stem);toks=[...new Set(toks)];if(!toks.length)return[];
+  const nq=nrm(q),use=USE||(USE=useCounts()),pool=[...S.myFoods.map(m=>({it:{...m,src:"My foods"},nw:words(m.n),cw:words("my foods mine"),nn:nrm(m.n)})),...foodIndex()];
+  const strict=[],loose=[];
+  for(const x of pool){let sc=0,hit=0;for(const t of toks){const a=tokScore(t,x.nw),b=tokScore(t,x.cw)*.7,v=Math.max(a,b);if(v>0)hit++;sc+=v}
+    if(!hit)continue;if(x.nn.includes(nq))sc+=3;if(x.nn.startsWith(nq))sc+=2;sc+=Math.min(3,(use[x.it.n+"|"+x.it.src]||0)*.6);if(x.it.src==="My foods")sc+=1;sc-=x.it.n.length/80;
+    if(hit===toks.length)strict.push([sc,x.it]);else if(toks.length>=2&&hit>=Math.ceil(toks.length/2))loose.push([sc-2,x.it])}
+  strict.sort((a,b)=>b[0]-a[0]);loose.sort((a,b)=>b[0]-a[0]);
+  const out=strict.slice(0,80).map(x=>x[1]);CLOSE=out.length;if(out.length<6)out.push(...loose.slice(0,20).map(x=>x[1]));return out}
 function foodList(){
-  const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g," "),toks=norm(FQ).trim().split(" ").filter(Boolean),hit=s=>{const x=" "+norm(s)+" ";return toks.every(t=>x.includes(t))};
-  if(toks.length){const out=[];for(const ch of FOODS)for(const a of ch.items)if(hit(ch.n+" "+ch.id+" "+(ch.id==="mcd"?"mcdonalds mickey d":"")+" "+a[0]))out.push(asItem(a,ch));
-    for(const m of S.myFoods)if(hit(m.n))out.unshift({...m,src:"My foods"});return out.slice(0,80)}
+  if(FQ.trim())return searchFoods(FQ);
   if(FCH==="recent")return recentFoods();
   if(FCH==="my")return S.myFoods.map(m=>({...m,src:"My foods"}));
   const ch=FOODS.find(c=>c.id===FCH);return ch?ch.items.map(a=>asItem(a,ch)):[];
 }
 let LIST=[];
+function hl(n){const t=esc(n),q=nrm(FQ).split(" ").filter(x=>x.length>=2);if(!q.length)return t;try{return t.replace(new RegExp("("+q.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi"),'<mark style="background:none;color:var(--acc)">$1</mark>')}catch(e){return t}}
 function renderFoodList(){
   LIST=foodList();const el=$("#flist");if(!el)return;
   const showB=(!FQ.trim()&&FCH==="dq")||/basket|strip|dq|dairy/i.test(FQ);
-  el.innerHTML=(showB?`<button class="frow" data-act="dqbuild" style="background:var(--acc2);border-radius:14px;padding:12px 14px;margin:4px 0 6px;border:0"><div><b>Build a DQ Chicken Strip Basket</b><span>Pick pieces, side and sauce, like the DQ app</span></div><span class="kc" style="color:var(--acc)">›</span></button>`:"")+(LIST.length?LIST.map((it,i)=>`<button class="frow" data-act="pickfood" data-i="${i}"><div><b>${esc(it.n)}</b><span>${esc(it.src)} · ${Math.round(it.p)}g P · ${Math.round(it.c)}g C · ${Math.round(it.f)}g F</span></div><span class="rt"><span class="kc">${Math.round(it.cal)}</span>${gpill(it)}</span></button>`).join("")
-   :`<p class="mute sm" style="padding:10px 0">${FQ.trim()?"No matches — try fewer words.":FCH==="recent"?"Foods you log show up here for one-tap re-adding.":FCH==="my"?"Scanned and custom foods are saved here.":"No matches."}</p>`);
+  el.innerHTML=(showB?`<button class="frow" data-act="dqbuild" style="background:var(--acc2);border-radius:14px;padding:12px 14px;margin:4px 0 6px;border:0"><div><b>Build a DQ Chicken Strip Basket</b><span>Pick pieces, side and sauce, like the DQ app</span></div><span class="kc" style="color:var(--acc)">›</span></button>`:"")+(LIST.length?(FQ.trim()?`<div class="sm mute" style="padding:6px 0 2px">${CLOSE?`${CLOSE>=80?"80+":CLOSE} result${CLOSE===1?"":"s"}`:"No exact matches. Close matches:"}</div>`:"")+LIST.map((it,i)=>`${FQ.trim()&&i===CLOSE&&CLOSE>0?`<div class="sm mute" style="padding:12px 0 2px">Close matches</div>`:""}<button class="frow" data-act="pickfood" data-i="${i}"><div><b>${hl(it.n)}</b><span>${esc(it.src)} · ${Math.round(it.p)}g P · ${Math.round(it.c)}g C · ${Math.round(it.f)}g F${it.caf?` · ${it.caf}mg caffeine`:""}</span></div><span class="rt"><span class="kc">${Math.round(it.cal)}</span>${gpill(it)}</span></button>`).join("")
+   :`<p class="mute sm" style="padding:10px 0">${FQ.trim()?"Nothing found. Try one word, like the item name, or scan its barcode.":FCH==="recent"?"Foods you log show up here for one-tap re-adding.":FCH==="my"?"Scanned and custom foods are saved here.":"No matches."}</p>`);
 }
 function openAdd(){
-  FQ="";openSheet(`<h2>Add food</h2><input id="fq" type="search" placeholder="Search — Big Mac, Blizzard, Whopper…" autocomplete="off" style="width:100%;margin-top:12px">
+  FQ="";openSheet(`<h2>Add food</h2><input id="fq" type="search" placeholder="Search 1,000+ foods: big mac, red bull, ghost…" autocomplete="off" style="width:100%;margin-top:12px">
    <div class="chiprow" id="fchips">${[["recent","Recent"],["my","My foods"],...FOODS.map(c=>[c.id,c.n])].map(([id,n])=>`<button data-act="fch" data-id="${id}" class="${FCH===id?"on":""}">${esc(n)}</button>`).join("")}</div>
    <div class="row2" style="display:flex;gap:8px;margin-bottom:4px"><button class="btn2" style="margin:0;flex:1" data-act="scan">Scan a label</button><button class="btn2" style="margin:0;flex:1" data-act="manual">Enter manually</button></div>
    <div id="flist"></div>`);
-  renderFoodList();
+  USE=null;renderFoodList();setTimeout(()=>{const f=$("#fq");if(f)f.focus()},50);
 }
 function openQty(item,editIdx){
   const e=editIdx!=null?foodDay(FD)[editIdx]:null;
@@ -894,25 +917,33 @@ function openQty(item,editIdx){
   if(!e&&item.pcs&&/\(\d+\s*(pc|ct|pk)\)/i.test(item.n)){Q.mode="serv"}
   renderQty();
 }
-function qFactor(){const it=Q.item;return Q.mode==="pcs"&&it.pcs?Q.q/it.pcs:Q.mode==="pkg"&&it.spc?Q.q*it.spc:Q.q}
+function qFactor(){const it=Q.item;return Q.mode==="pcs"&&it.pcs?Q.q/it.pcs:Q.mode==="pkg"&&it.spc?Q.q*it.spc:Q.mode==="g"&&it.sg?Q.q/it.sg:Q.q}
+function qUnit(){const it=Q.item;return Q.mode==="pcs"?(it.unit||"pieces"):Q.mode==="pkg"?(Q.q===1?"package":"packages"):Q.mode==="g"?"grams":(Q.q===1?"serving":"servings")}
+function qChips(){const it=Q.item;let o;if(Q.mode==="pcs"){const b=it.pcs||1;o=[...new Set([1,Math.round(b/2),Math.round(b),Math.round(b*1.5),Math.round(b*2)].filter(x=>x>0))]}else if(Q.mode==="g"){const b=it.sg||100;o=[...new Set([Math.round(b/2),Math.round(b),Math.round(b*1.5),Math.round(b*2),100].filter(x=>x>0))].sort((a,b)=>a-b)}else if(Q.mode==="pkg")o=[.25,.5,1];else o=[.5,1,1.5,2,3];
+  return`<div class="chiprow" style="justify-content:center;margin-top:10px">${o.map(x=>`<button data-act="qset" data-v="${x}" class="${Q.q===x?"on":""}">${Q.mode==="pkg"||Q.mode==="serv"?({0.25:"¼",0.5:"½",1.5:"1½"}[x]||x):x}${Q.mode==="g"?" g":""}</button>`).join("")}</div>`}
+function qTotals(){const it=Q.item,fx=qFactor(),x=Object.keys(pickX(it)).length?`<p class="sm mute" style="margin:10px 0 0;text-align:center">${XN.filter(([k])=>it[k]!=null).map(([k,l,u])=>`${l} ${Math.round(it[k]*fx)}${u}`).join(" · ")}</p>`:"";
+  return`<div class="tg" style="margin-top:14px"><div><b>${Math.round(it.cal*fx)}</b><span>calories</span></div><div><b>${Math.round(it.p*fx)}g</b><span>protein</span></div><div><b>${Math.round(it.c*fx)}g</b><span>carbs</span></div><div><b>${Math.round(it.f*fx)}g</b><span>fat</span></div></div>${x}
+   <p class="sm mute" style="margin:8px 0 0;text-align:center">${fx>0?`= ${fmtQ(Math.round(fx*100)/100)} serving${fx===1?"":"s"}${it.sg?` · ${Math.round(fx*it.sg)} g`:""}${it.pcs&&Q.mode!=="pcs"?` · ${fmtQ(Math.round(fx*it.pcs*10)/10)} ${esc(it.unit||"pieces")}`:""}`:""}</p>`}
 function renderQty(){
-  const it=Q.item,fx=qFactor(),un=Q.mode==="pcs"?(it.unit||"pieces"):Q.mode==="pkg"?(Q.q===1?"package":"packages"):(Q.q===1?"serving":"servings");
-  const modes=[["serv","Servings"]];if(it.pcs)modes.push(["pcs",it.unit?it.unit[0].toUpperCase()+it.unit.slice(1):"Pieces"]);if(it.spc)modes.push(["pkg","Whole package"]);
+  const it=Q.item;
+  const modes=[["serv","Servings"]];if(it.pcs)modes.push(["pcs",it.unit?it.unit[0].toUpperCase()+it.unit.slice(1):"Pieces"]);if(it.sg)modes.push(["g","Grams"]);if(it.spc)modes.push(["pkg","Package"]);
   openSheet(`<span class="sm mute" style="font-weight:600">${esc(it.src)}</span><h2 style="margin-top:4px;font-size:24px">${esc(it.n)}</h2>
-   <p class="sm mute" style="margin:6px 0 0">Per serving${it.sv?" ("+esc(it.sv)+")":""}: ${Math.round(it.cal)} cal · ${Math.round(it.p)}g protein${it.pcs?` · ${fmtQ(it.pcs)} ${esc(it.unit||"pieces")} per serving`:""}</p>
+   <p class="sm mute" style="margin:6px 0 0">1 serving${it.sv?" = "+esc(it.sv):""}: ${Math.round(it.cal)} cal · ${Math.round(it.p)}g protein${it.pcs&&!/\d/.test(it.sv||"")?` · ${fmtQ(it.pcs)} ${esc(it.unit||"pieces")}`:""}${it.spc?` · ${fmtQ(it.spc)} per package`:""}</p>
    ${modes.length>1?`<div class="seg">${modes.map(([m,l])=>`<button data-act="qmode" data-m="${m}" class="${Q.mode===m?"on":""}">${esc(l)}</button>`).join("")}</div>`:""}
-   <div class="qty"><button data-act="q-" aria-label="Less">−</button><div><b>${fmtQ(Q.q)}</b><span>${esc(un)}</span></div><button data-act="q+" aria-label="More">+</button></div>
+   <div class="qty"><button data-act="q-" aria-label="Less">−</button><div><input id="qIn" inputmode="decimal" value="${fmtQ(Q.q)}" aria-label="Amount" style="display:block;margin:0 auto;width:120px;text-align:center;background:none;border:0;color:var(--ink);font:700 40px var(--rnd);padding:0"><span style="display:block">${esc(qUnit())}</span></div><button data-act="q+" aria-label="More">+</button></div>
+   ${qChips()}
    <div class="seg">${MEALS.map(m=>`<button data-act="qmeal" data-m="${m}" class="${Q.meal===m?"on":""}">${m}</button>`).join("")}</div>
-   <div class="tg" style="margin-top:14px"><div><b>${Math.round(it.cal*fx)}</b><span>calories</span></div><div><b>${Math.round(it.p*fx)}g</b><span>protein</span></div><div><b>${Math.round(it.c*fx)}g</b><span>carbs</span></div><div><b>${Math.round(it.f*fx)}g</b><span>fat</span></div></div>
-   ${Object.keys(pickX(it)).length?`<p class="sm mute" style="margin:10px 0 0">${XN.filter(([k])=>it[k]!=null).map(([k,l,u])=>`${l} ${Math.round(it[k]*fx)}${u}`).join(" · ")}</p>`:""}
+   <div id="qTot">${qTotals()}</div>
    <button class="cta" data-act="qsave">${Q.edit!=null?"Save changes":"Add to "+Q.meal}</button>
    ${Q.edit!=null?`<button class="ghost" data-act="qdel" style="color:#d33">Remove from log</button>`:`<button class="ghost" data-act="sheetclose">Cancel</button>`}
-   ${gradeBox(it,fx)}`);
+   ${it.src==="My foods"?`<button class="ghost" data-act="editmyfood">Edit this food's numbers</button>`:""}
+   ${gradeBox(it,qFactor())}`);
 }
+document.addEventListener("input",ev=>{if(ev.target.id==="qIn"&&Q){const v=parseFloat(String(ev.target.value).replace(",","."));if(v>0){Q.q=v;const t=$("#qTot");if(t)t.innerHTML=qTotals();document.querySelectorAll('[data-act="qset"]').forEach(b=>b.classList.toggle("on",+b.dataset.v===v))}}});
 function saveQty(){
   const it=Q.item,fx=qFactor();if(!(fx>0))return;
   if(!S.food[FD])S.food[FD]=[];
-  const e={n:it.n,src:it.src,cal:+it.cal||0,p:+it.p||0,c:+it.c||0,f:+it.f||0,...pickX(it),pcs:it.pcs||0,unit:it.unit||"",spc:it.spc||0,sv:it.sv||"",q:Math.round(fx*1000)/1000,qv:Q.q,mode:Q.mode,meal:Q.meal,t:Date.now()};
+  const e={n:it.n,src:it.src,cal:+it.cal||0,p:+it.p||0,c:+it.c||0,f:+it.f||0,...pickX(it),pcs:it.pcs||0,unit:it.unit||"",spc:it.spc||0,sg:it.sg||0,sv:it.sv||"",q:Math.round(fx*1000)/1000,qv:Q.q,mode:Q.mode,meal:Q.meal,t:Date.now()};
   if(Q.edit!=null)S.food[FD][Q.edit]=e;else S.food[FD].push(e);
   save(FD);closeSheet();render();
 }
@@ -1012,59 +1043,116 @@ function renderDQ(){const r=dqCalc(),opt=(k,list)=>`<div style="display:flex;fle
   <p class="sm mute" style="margin:10px 0 0">Built from DQ's official numbers for each part, so it matches the DQ app (4-piece + Large Fries + Ranch = 1,410 cal).</p>
   <button class="cta" data-act="dqadd">Next: add to log</button>`)}
 
-/* ---------- label scanning ---------- */
+/* ---------- label + barcode scanning ---------- */
 const UNITS=/(pieces?|pcs?|cookies?|crackers?|chips?|slices?|bars?|nuggets?|cups?|tbsp|tsp|links?|patties|patty|eggs?|wafers?|pretzels?|strips?|scoops?|packets?|pouch(?:es)?|bottles?|cans?|tortillas?|buns?|rolls?|biscuits?|waffles?|pancakes?|sticks?|bites?|balls?|squares?|cakes?|muffins?|bagels?|oz|ml|g)\b/i;
+function ocrFix(t){return String(t||"").replace(/\r/g,"").replace(/[|]/g," ").replace(/(\d)[Oo](?=\d|\s*m?g\b)/g,"$10").replace(/\b[Oo](?=\s*m?g\b)/g,"0").replace(/(\d)[Il](?=\d)/g,"$11").replace(/\b[Il](?=\d)/g,"1").replace(/(\d)\s*9\b(?=\s*(?:\n|$|[A-Z]))/g,"$1g")}
+function parseServing(sv){const r={};sv=String(sv||"");const g=sv.match(/\(?\s*(\d+(?:\.\d+)?)\s*(g|ml)\s*\)?/i);if(g)r.sg=parseFloat(g[1]);
+  const pm=sv.match(/^(?:about\s*)?(\d+\s+\d\/\d|\d+\/\d+|[\d.]+)\s*([a-z]+)/i);
+  if(pm){const raw=pm[1].trim();const n=raw.includes(" ")?raw.split(/\s+/).reduce((a,x)=>a+(x.includes("/")?x.split("/").reduce((p,q)=>p/q):+x),0):raw.includes("/")?raw.split("/").reduce((a,b)=>a/b):parseFloat(raw);const u=pm[2].toLowerCase();if(n>0&&UNITS.test(u)&&!["g","ml"].includes(u)){r.pcs=Math.round(n*100)/100;r.unit=u.endsWith("s")||n===1?u:u+"s"}}
+  return r}
 function parseLabel(t){
-  t=String(t||"").replace(/\r/g,"").replace(/[|]/g," ");
-  const num=re=>{const m=t.match(re);return m?parseFloat(m[1].replace(/[Oo]/g,"0")):null};
-  const sv=(t.match(/serving\s*size\s*[:\-]?\s*([^\n]{1,40})/i)||[])[1]||"";
-  const r={n:"",sv:sv.trim(),cal:num(/calories\D{0,12}?(\d{1,4})/i),f:num(/total\s*fat\s*([\dOo]+(?:\.\d+)?)\s*g/i),c:num(/total\s*carb[a-z.]*\s*([\dOo]+(?:\.\d+)?)\s*g/i),p:num(/protein\s*([\dOo]+(?:\.\d+)?)\s*g/i),
-    spc:num(/([\d.]+)\s*servings?\s*per\s*container/i)??num(/servings?\s*per\s*container\s*(?:about\s*)?([\d.]+)/i),
-    sod:num(/sodium\s*([\dOo]+(?:\.\d+)?)\s*mg/i),chol:num(/cholesterol\s*([\dOo]+(?:\.\d+)?)\s*mg/i),sat:num(/saturated\s*fat\s*([\dOo]+(?:\.\d+)?)\s*g/i),sug:num(/total\s*sugars?\s*([\dOo]+(?:\.\d+)?)\s*g/i)??num(/\bsugars?\s*([\dOo]+(?:\.\d+)?)\s*g/i),fib:num(/(?:dietary\s*)?fiber\s*([\dOo]+(?:\.\d+)?)\s*g/i)};
-  const pm=r.sv.match(/^(?:about\s*)?([\d.]+|\d+\/\d+)\s*([a-z]+)/i);
-  if(pm){const n=pm[1].includes("/")?pm[1].split("/").reduce((a,b)=>a/b):parseFloat(pm[1]);const u=pm[2].toLowerCase();if(n>0&&UNITS.test(u)&&!["g","ml"].includes(u)){r.pcs=n;r.unit=u.endsWith("s")||n===1?u:u+"s"}}
-  return r;
+  t=ocrFix(t);const f=t.replace(/\n+/g," ");
+  const num=(...res)=>{for(const re of res){const m=f.match(re);if(m){const v=parseFloat(m[1]);if(isFinite(v))return v}}return null};
+  const D="([\\d]+(?:\\.\\d+)?)";
+  const sv=((t.match(/serving\s*size\s*[:\-]?\s*([^\n]{1,48})/i)||[])[1]||"").replace(/\s+/g," ").trim();
+  const r={n:"",sv,cal:num(new RegExp("calories[^\\d]{0,24}?(\\d{1,4})\\b","i")),
+    f:num(new RegExp("total\\s*fat\\s*"+D+"\\s*g","i"),new RegExp("\\bfat\\s*"+D+"\\s*g","i")),
+    c:num(new RegExp("total\\s*carb\\w*\\.?\\s*"+D+"\\s*g","i"),new RegExp("carbohydrates?\\s*"+D+"\\s*g","i")),
+    p:num(new RegExp("protein\\s*(?:less\\s*than\\s*)?"+D+"\\s*g","i"),new RegExp("protein\\s*"+D,"i")),
+    spc:num(/([\d.]+)\s*servings?\s*per\s*(?:container|package|bag|box)/i,/servings?\s*per\s*(?:container|package)\s*(?:about\s*)?([\d.]+)/i),
+    sod:num(new RegExp("sodium\\s*"+D+"\\s*mg","i")),chol:num(new RegExp("cholest\\w*\\s*"+D+"\\s*mg","i")),sat:num(new RegExp("sat\\w*\\.?\\s*fat\\s*"+D+"\\s*g","i")),
+    sug:num(new RegExp("total\\s*sugars?\\s*"+D+"\\s*g","i"),new RegExp("\\bsugars?\\s*"+D+"\\s*g","i")),fib:num(new RegExp("(?:dietary\\s*)?fib\\w*\\s*"+D+"\\s*g","i")),
+    caf:num(new RegExp("caffeine[^\\d]{0,20}"+D+"\\s*mg","i"))};
+  Object.assign(r,parseServing(sv));return r;
 }
-async function shrink(file){
-  try{const url=URL.createObjectURL(file),img=new Image();img.src=url;await img.decode();const sc=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.85))}catch(e){return file}
+async function shrink(file,max=1600){
+  try{const url=URL.createObjectURL(file),img=new Image();img.src=url;await img.decode();const sc=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.88))}catch(e){return file}
 }
-function loadScript(src){return new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+/* grayscale + contrast + Otsu threshold, upscaled, so the OCR reads small print better */
+async function ocrPrep(file){const url=URL.createObjectURL(file),img=new Image();img.src=url;await img.decode();
+  const long=Math.max(img.width,img.height),sc=Math.min(2.5,Math.max(1,2200/long)),c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data,hist=new Array(256).fill(0),n=p.length/4;
+  for(let i=0;i<p.length;i+=4){const g=(p[i]*299+p[i+1]*587+p[i+2]*114)/1000|0;p[i]=g;hist[g]++}
+  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,th=128;for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;th=i}}
+  for(let i=0;i<p.length;i+=4){const v=p[i]>th?255:0;p[i]=p[i+1]=p[i+2]=v}x.putImageData(d,0,0);return c}
+function loadScript(src,glob){return new Promise((ok,no)=>{if(window[glob||"Tesseract"])return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+let SCANMODE="label";
+const say2=t=>{const st=$("#lfStatus");if(st)st.textContent=t};
 async function readLabel(file){
-  const st=$("#lfStatus");const say2=t=>{if(st)st.textContent=t};
+  if(SCANMODE==="barcode")return readBarcode(file);
+  try{const u=URL.createObjectURL(file);const pv=$("#lfPrev");if(pv){pv.src=u;pv.classList.remove("hide")}}catch(e){}
   say2("Reading label…");const img=await shrink(file);
   try{
     if(window.claude&&claude.use){const sm=await claude.use("sample");
       if(sm){const lim=await sm.limits().catch(()=>null);if(lim&&lim.images){
-        const v=await sm.json("Read the Nutrition Facts label in this photo. Reply with JSON only: {\"name\":string (product name if visible, else \"\"),\"servingSize\":string exactly as printed,\"servingsPerContainer\":number|null,\"calories\":number,\"protein\":number,\"carbs\":number (total carbohydrate g),\"fat\":number (total fat g),\"piecesPerServing\":number|null,\"pieceUnit\":string|null (e.g. \"cookies\",\"chips\",\"pieces\"),\"sodium\":number|null (mg),\"cholesterol\":number|null (mg),\"saturatedFat\":number|null (g),\"sugars\":number|null (total sugars g),\"fiber\":number|null (g)}. Use numbers only, per serving.",{images:[img],modelTier:"quick"});
-        if(v&&typeof v==="object"&&isFinite(+v.calories)){fillLabel({n:String(v.name||"").slice(0,80),sv:String(v.servingSize||"").slice(0,60),spc:+v.servingsPerContainer||0,cal:+v.calories,p:+v.protein||0,c:+v.carbs||0,f:+v.fat||0,pcs:+v.piecesPerServing||0,unit:String(v.pieceUnit||"").slice(0,20),...pickX({sod:v.sodium,chol:v.cholesterol,sat:v.saturatedFat,sug:v.sugars,fib:v.fiber})});say2("Got it — check the numbers, then tap Next.");return}}}}
+        const v=await sm.json("Read the Nutrition Facts label in this photo. Reply with JSON only: {\"name\":string (product name if visible, else \"\"),\"servingSize\":string exactly as printed,\"servingGrams\":number|null,\"servingsPerContainer\":number|null,\"calories\":number,\"protein\":number,\"carbs\":number (total carbohydrate g),\"fat\":number (total fat g),\"piecesPerServing\":number|null,\"pieceUnit\":string|null (e.g. \"cookies\",\"chips\",\"pieces\"),\"sodium\":number|null (mg),\"cholesterol\":number|null (mg),\"saturatedFat\":number|null (g),\"sugars\":number|null (total sugars g),\"fiber\":number|null (g),\"caffeine\":number|null (mg)}. Use numbers only, per serving (first column if there are two).",{images:[img],modelTier:"quick"});
+        if(v&&typeof v==="object"&&isFinite(+v.calories)){fillLabel({n:String(v.name||"").slice(0,80),sv:String(v.servingSize||"").slice(0,60),sg:+v.servingGrams||0,spc:+v.servingsPerContainer||0,cal:+v.calories,p:+v.protein||0,c:+v.carbs||0,f:+v.fat||0,pcs:+v.piecesPerServing||0,unit:String(v.pieceUnit||"").slice(0,20),...pickX({sod:v.sodium,chol:v.cholesterol,sat:v.saturatedFat,sug:v.sugars,fib:v.fiber,caf:v.caffeine})});say2("Got it. Check the numbers, then tap Next.");return}}}}
   }catch(e){}
   try{
-    say2("Reading label… (first scan downloads the reader, ~10 sec)");
-    await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
-    const res=await window.Tesseract.recognize(img,"eng");const r=parseLabel(res&&res.data&&res.data.text);
-    fillLabel(r);say2(r.cal!=null?"Got it — check the numbers (scanners slip on blurry photos), then tap Next.":"Couldn't read every number — fill in what's missing.");
+    say2("Reading label… (first scan downloads the reader, about 10 sec)");
+    await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js","Tesseract");
+    const W=await window.Tesseract.createWorker("eng");
+    const r1=parseLabel((await W.recognize(await ocrPrep(file))).data.text);
+    let r=r1;const miss=x=>["cal","p","c","f"].filter(k=>x[k]==null).length;
+    if(miss(r1)>0){say2("Taking a second look…");const r2=parseLabel((await W.recognize(img)).data.text);r={...r2,...Object.fromEntries(Object.entries(r1).filter(([k,v])=>v!=null&&v!==""))}}
+    await W.terminate();
+    fillLabel(r);const m=miss(r);say2(m===0?"Got it. Double-check the numbers (scanners can slip), then tap Next.":m<4?"Got most of it. Fill in the orange boxes.":"Couldn't read this one. Try a straight, close, well-lit photo, or type the numbers.");
   }catch(e){fillLabel({});say2("Couldn't read that photo here. Type the numbers from the label instead.")}
 }
+/* barcodes: decode on the phone, then look up Open Food Facts (free product database) */
+async function decodeBarcode(file){
+  const url=URL.createObjectURL(file),img=new Image();img.src=url;await img.decode();
+  try{if("BarcodeDetector" in window){const bd=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});const r=await bd.detect(img);if(r&&r[0])return r[0].rawValue}}catch(e){}
+  await loadScript("https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js","ZXing");const Z=window.ZXing;
+  const hints=new Map();hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]);hints.set(Z.DecodeHintType.TRY_HARDER,true);
+  for(const rot of [0,90]){for(const max of [1400,900,2000]){
+    const sc=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*sc),hh=Math.round(img.height*sc),c=document.createElement("canvas");c.width=rot?hh:w;c.height=rot?w:hh;const x=c.getContext("2d",{willReadFrequently:true});
+    if(rot){x.translate(hh,0);x.rotate(Math.PI/2)}x.drawImage(img,0,0,w,hh);const d=x.getImageData(0,0,c.width,c.height).data,lum=new Uint8ClampedArray(c.width*c.height);
+    for(let i=0,j=0;i<d.length;i+=4,j++)lum[j]=(d[i]*299+d[i+1]*587+d[i+2]*114)/1000;
+    try{const src=new Z.RGBLuminanceSource(lum,c.width,c.height),bmp=new Z.BinaryBitmap(new Z.HybridBinarizer(src)),rd=new Z.MultiFormatReader();rd.setHints(hints);const res=rd.decode(bmp);if(res)return res.getText()}catch(e){}}}
+  URL.revokeObjectURL(url);return null}
+async function lookupBarcode(code){
+  code=String(code||"").replace(/\D/g,"");if(code.length<8){say2("That barcode number looks too short.");return}
+  say2(`Looking up ${code}…`);
+  try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,serving_size,serving_quantity,product_quantity,nutriments`);const j=await r.json();
+    if(!j||j.status!==1||!j.product){say2("That product isn't in the database yet. Scan the Nutrition Facts label instead.");SCANMODE="label";renderScanBtns();fillLabel({});return}
+    const p=j.product,nu=p.nutriments||{},sg=+p.serving_quantity||0,per=k=>{const s=nu[k+"_serving"];if(s!=null&&s!=="")return+s;const c=nu[k+"_100g"];if(c!=null&&c!==""&&sg)return+c*sg/100;return null},useServ=sg||nu["energy-kcal_serving"]!=null;
+    const g=k=>useServ?per(k):(nu[k+"_100g"]!=null?+nu[k+"_100g"]:null),r1=x=>x==null?null:Math.round(x*10)/10,mg=x=>x==null?null:Math.round(x*1000);
+    let cal=g("energy-kcal");if(cal==null){const kj=g("energy");if(kj!=null)cal=kj/4.184}
+    const out={n:[p.brands&&String(p.brands).split(",")[0].trim(),p.product_name].filter(Boolean).join(" ").slice(0,80),sv:useServ?(p.serving_size||`${sg} g`):"100 g",sg:useServ?sg:100,cal:cal!=null?Math.round(cal):null,p:r1(g("proteins")),c:r1(g("carbohydrates")),f:r1(g("fat")),
+      spc:p.product_quantity&&(useServ?sg:100)?Math.round(+p.product_quantity/(useServ?sg:100)*10)/10:0,...pickX({sod:mg(g("sodium")),chol:mg(g("cholesterol")),sat:r1(g("saturated-fat")),sug:r1(g("sugars")),fib:r1(g("fiber")),caf:g("caffeine")!=null?mg(g("caffeine")):null}),...parseServing(p.serving_size||""),bc:code};
+    if(!useServ)out.sg=100;fillLabel(out);say2(out.cal!=null?`Found: ${out.n||"product"}. Check the numbers, then tap Next.`:"Found the product, but it's missing numbers. Fill them in from the label.");
+  }catch(e){say2("Couldn't reach the product database. Check your connection or scan the label.")}
+}
+async function readBarcode(file){say2("Reading barcode…");let code=null;try{code=await decodeBarcode(file)}catch(e){}
+  if(!code){say2("Couldn't find a barcode in that photo. Get closer so the bars fill the frame, or type the numbers under it.");const bi=$("#bcIn");if(bi)bi.focus();return}
+  const bi=$("#bcIn");if(bi)bi.value=code;await lookupBarcode(code)}
 function fillLabel(r){LF={...LF,...Object.fromEntries(Object.entries(r).filter(([k,v])=>v!==null&&v!==undefined&&v!==""))};renderLabelForm()}
-function openScan(manual){LF={};openSheet(`<h2>${manual?"Enter food":"Scan a label"}</h2><p class="mute sm" style="margin:6px 0 0">${manual?"Type the numbers per serving.":"Take a clear, straight-on photo of the Nutrition Facts panel."}</p>
-  ${manual?"":`<button class="cta" data-act="snap" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take photo of label</button>`}
-  <p id="lfStatus" class="sm" style="margin:10px 0 0;font-weight:600"></p><div id="lfForm"></div>`);if(manual)renderLabelForm()}
+function renderScanBtns(){const el=$("#scanBtns");if(!el)return;el.innerHTML=`<div class="seg" style="margin:12px 0 0"><button data-act="smode" data-m="barcode" class="${SCANMODE==="barcode"?"on":""}">Barcode</button><button data-act="smode" data-m="label" class="${SCANMODE==="label"?"on":""}">Nutrition label</button></div>
+  <button class="cta" data-act="snap" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${SCANMODE==="barcode"?"Photo of the barcode":"Photo of the label"}</button>
+  <p class="sm mute" style="margin:8px 2px 0">${SCANMODE==="barcode"?"Fastest: fills in everything, including serving size and package size. Works for most packaged foods.":"Lay it flat, fill the frame with the Nutrition Facts box, and avoid glare."} You can take a photo or pick one from your library.</p>
+  ${SCANMODE==="barcode"?`<div style="display:flex;gap:8px;margin-top:10px"><input id="bcIn" inputmode="numeric" placeholder="Or type the barcode number" style="flex:1"><button class="btn2" data-act="bclook" style="margin:0;width:auto;padding:0 16px">Look up</button></div>`:""}`}
+function openScan(manual){LF={};openSheet(`<h2>${manual?"Enter food":"Scan food"}</h2>${manual?`<p class="mute sm" style="margin:6px 0 0">Type the numbers per serving. Only calories or protein are required.</p>`:`<div id="scanBtns"></div>`}
+  <img id="lfPrev" class="hide" alt="" style="width:100%;max-height:180px;object-fit:contain;border-radius:14px;margin-top:12px;background:#000">
+  <p id="lfStatus" class="sm" style="margin:10px 0 0;font-weight:600"></p><div id="lfForm"></div>`);if(manual)renderLabelForm();else renderScanBtns()}
 function renderLabelForm(){
-  const el=$("#lfForm");if(!el)return;const v=k=>LF&&LF[k]!=null&&LF[k]!==0?esc(LF[k]):"";
+  const el=$("#lfForm");if(!el)return;const v=k=>LF&&LF[k]!=null&&LF[k]!==0?esc(LF[k]):"",scanned=Object.keys(LF||{}).length>0,ms=k=>scanned&&(LF[k]==null||LF[k]==="")?' style="outline:2px solid var(--org)"':"";
   el.innerHTML=`<div class="fgrid"><label class="full">Food name<input id="lf-n" value="${v("n")}" placeholder="e.g. Chips Ahoy"></label>
    <label class="full">Serving size (as printed)<input id="lf-sv" value="${v("sv")}" placeholder="e.g. 3 cookies (33g)"></label>
-   <label>Calories<input id="lf-cal" inputmode="decimal" value="${v("cal")}"></label><label>Protein (g)<input id="lf-p" inputmode="decimal" value="${v("p")}"></label>
-   <label>Carbs (g)<input id="lf-c" inputmode="decimal" value="${v("c")}"></label><label>Fat (g)<input id="lf-f" inputmode="decimal" value="${v("f")}"></label>
-   <label>Pieces per serving<input id="lf-pcs" inputmode="decimal" value="${v("pcs")}" placeholder="optional"></label><label>Servings per package<input id="lf-spc" inputmode="decimal" value="${v("spc")}" placeholder="optional"></label></div>
+   <label>Calories<input id="lf-cal" inputmode="decimal" value="${v("cal")}"${ms("cal")}></label><label>Protein (g)<input id="lf-p" inputmode="decimal" value="${v("p")}"${ms("p")}></label>
+   <label>Carbs (g)<input id="lf-c" inputmode="decimal" value="${v("c")}"${ms("c")}></label><label>Fat (g)<input id="lf-f" inputmode="decimal" value="${v("f")}"${ms("f")}></label>
+   <label>Pieces per serving<input id="lf-pcs" inputmode="decimal" value="${v("pcs")}" placeholder="optional"></label><label>Grams per serving<input id="lf-sg" inputmode="decimal" value="${v("sg")}" placeholder="optional"></label>
+   <label class="full">Servings per package<input id="lf-spc" inputmode="decimal" value="${v("spc")}" placeholder="optional"></label></div>
    <details class="how" style="margin:12px 0 0" ${XN.some(([k])=>LF&&LF[k]!=null)?"open":""}><summary>More nutrients (optional)</summary><div class="fgrid" style="padding-bottom:12px">${XN.map(([k,l,u])=>`<label>${l} (${u})<input id="lf-${k}" inputmode="decimal" value="${LF&&LF[k]!=null?esc(LF[k]):""}"></label>`).join("")}</div></details>
    <button class="cta" data-act="lfnext">Next: how much did you eat?</button>`;
 }
 function labelNext(){
   const g=id=>($("#"+id)||{}).value||"",n=x=>Math.max(0,parseFloat(x)||0);
-  const sv=g("lf-sv").trim(),pr=parseLabel("serving size "+sv);
-  const it={n:g("lf-n").trim().slice(0,80)||"Scanned food",sv:sv.slice(0,60),cal:n(g("lf-cal")),p:n(g("lf-p")),c:n(g("lf-c")),f:n(g("lf-f")),pcs:n(g("lf-pcs"))||pr.pcs||0,unit:(LF&&LF.unit)||pr.unit||"pieces",spc:n(g("lf-spc")),src:"My foods",...pickX(Object.fromEntries(XN.map(([k])=>[k,g("lf-"+k).trim()===""?null:n(g("lf-"+k))])))};
-  if(!it.cal&&!it.p){$("#lfStatus").textContent="Add at least calories or protein.";return}
-  S.myFoods=[{n:it.n,sv:it.sv,cal:it.cal,p:it.p,c:it.c,f:it.f,...pickX(it),pcs:it.pcs,unit:it.pcs?it.unit:"",spc:it.spc},...S.myFoods.filter(m=>m.n!==it.n)].slice(0,150);save();
+  const sv=g("lf-sv").trim(),pr=parseServing(sv);
+  const it={n:g("lf-n").trim().slice(0,80)||"Scanned food",sv:sv.slice(0,60),cal:n(g("lf-cal")),p:n(g("lf-p")),c:n(g("lf-c")),f:n(g("lf-f")),pcs:n(g("lf-pcs"))||pr.pcs||0,unit:(LF&&LF.unit)||pr.unit||"pieces",sg:n(g("lf-sg"))||pr.sg||0,spc:n(g("lf-spc")),src:"My foods",...pickX(Object.fromEntries(XN.map(([k])=>[k,g("lf-"+k).trim()===""?null:n(g("lf-"+k))])))};
+  if(!it.cal&&!it.p){say2("Add at least calories or protein.");return}
+  S.myFoods=[{n:it.n,sv:it.sv,cal:it.cal,p:it.p,c:it.c,f:it.f,...pickX(it),pcs:it.pcs,unit:it.pcs?it.unit:"",sg:it.sg,spc:it.spc,bc:LF&&LF.bc||""},...S.myFoods.filter(m=>m.n!==it.n)].slice(0,150);save();USE=null;
   if(!it.pcs)it.unit="";openQty(it);
 }
 $("#labelIn").addEventListener("change",ev=>{const f=ev.target.files[0];ev.target.value="";if(f)readLabel(f)});
@@ -1342,7 +1430,7 @@ function spAfterRest(){if(SP.auto&&spOn()&&S.settings.spResume&&$("#wo").classLi
 setInterval(()=>{if(spOn()&&!document.hidden&&($("#wo").classList.contains("show")||$("#npWrap")))spRefresh()},5000);
 
 /* ---------- update checker ---------- */
-const APP_V="2026.11.29-16";let NEWV=null;
+const APP_V="2026.11.29-17";let NEWV=null;
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
@@ -1644,15 +1732,19 @@ document.addEventListener("click",async ev=>{
    case"fch":{FCH=b.dataset.id;FQ="";const fq=$("#fq");if(fq)fq.value="";document.querySelectorAll("#fchips button").forEach(x=>x.classList.toggle("on",x===b));renderFoodList();break}
    case"pickfood":{const it=LIST[+b.dataset.i];if(it)openQty({...it});break}
    case"editfood":{const fe=foodDay(FD)[+b.dataset.i];if(fe)openQty({n:fe.n,cal:fe.cal,p:fe.p,c:fe.c,f:fe.f,pcs:fe.pcs,unit:fe.unit,spc:fe.spc,sv:fe.sv,src:fe.src},+b.dataset.i);break}
-   case"qmode":{const old=qFactor(),it=Q.item;Q.mode=b.dataset.m;Q.q=Q.mode==="pcs"?Math.max(1,Math.round(old*it.pcs)):Q.mode==="pkg"?Math.round(old/it.spc*100)/100:Math.round(old*100)/100;if(!(Q.q>0))Q.q=1;renderQty();break}
-   case"q-":{const st=Q.mode==="pcs"?1:.5;Q.q=Math.max(Q.mode==="pcs"?1:.25,Math.round((Q.q-st)*100)/100);renderQty();break}
-   case"q+":{const st=Q.mode==="pcs"?1:.5;Q.q=Math.round((Q.q+st)*100)/100;renderQty();break}
+   case"qmode":{const old=qFactor(),it=Q.item;Q.mode=b.dataset.m;Q.q=Q.mode==="pcs"?Math.max(1,Math.round(old*it.pcs)):Q.mode==="pkg"?Math.round(old/it.spc*100)/100:Q.mode==="g"?Math.round(old*it.sg):Math.round(old*100)/100;if(!(Q.q>0))Q.q=1;renderQty();break}
+   case"q-":{const st=Q.mode==="pcs"?1:Q.mode==="g"?(Q.item.sg>=60?10:5):Q.mode==="pkg"?.25:.5;Q.q=Math.max(Q.mode==="pcs"?1:Q.mode==="g"?st:.25,Math.round((Q.q-st)*100)/100);renderQty();break}
+   case"q+":{const st=Q.mode==="pcs"?1:Q.mode==="g"?(Q.item.sg>=60?10:5):Q.mode==="pkg"?.25:.5;Q.q=Math.round((Q.q+st)*100)/100;renderQty();break}
+   case"qset":Q.q=+b.dataset.v;renderQty();break;
+   case"editmyfood":{const it=Q.item;openScan(true);LF={...it};renderLabelForm();break}
    case"qmeal":Q.meal=b.dataset.m;renderQty();break;
    case"qsave":saveQty();break;
    case"qdel":S.food[FD].splice(Q.edit,1);save(FD);closeSheet();render();break;
-   case"scan":openScan(false);break;
+   case"scan":SCANMODE="barcode";openScan(false);break;
    case"manual":openScan(true);break;
    case"snap":$("#labelIn").click();break;
+   case"smode":SCANMODE=b.dataset.m;renderScanBtns();break;
+   case"bclook":lookupBarcode(($("#bcIn")||{}).value);break;
    case"lfnext":labelNext();break;
    case"fdprev":FD=add(FD,-1);render();break;
    case"fdnext":if(FD<TODAY){FD=add(FD,1);render()}break;
