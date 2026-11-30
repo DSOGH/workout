@@ -1248,7 +1248,7 @@ function openSteps(setup){const T=targets(),hs=(S.health||{})[TODAY]||{},sc=esc(
    <label class="row" style="margin-top:8px"><span>Or type today's steps</span><input id="stepIn" inputmode="numeric" value="${hs.steps!=null?hs.steps:""}" placeholder="e.g. 7500" style="max-width:40%"></label><button class="btn2" data-act="hmanual">Save steps</button>
    ${setup?`<div class="banner" style="margin:12px 0 0">First, make the shortcut below. Your iPhone said it couldn't find it because it doesn't exist yet. Name it exactly <b>${sc}</b>.</div>`:""}<details class="how" style="margin-top:12px" ${setup||!S.hSetup?"open":""}><summary>Set up the Health shortcut (one time, 3 min)</summary><ol class="sm" style="padding-left:20px;margin:0 0 12px">
     <li>Open <b>Shortcuts</b> → <b>+</b>. Name it <b>${sc}</b>.</li>
-    <li>Add <b>Find Health Samples</b>. Type: <b>Steps</b>. Add filter <b>Start Date is Today</b>.</li>
+    <li>Add <b>Find Health Samples</b>. Type: <b>Steps</b>. Add filter <b>Start Date is Today</b>. Set <b>Group by</b> to <b>Day</b> (otherwise iPhone blocks it for sharing too many items).</li>
     <li>Add <b>Calculate Statistics</b> → <b>Sum</b> of Health Samples.</li>
     <li><i>Optional:</i> add another <b>Find Health Samples</b>. Type: <b>Weight</b>, Sort by <b>Start Date</b>, <b>Latest First</b>, Limit <b>1</b>.</li>
     <li>Add <b>Text</b> and type <b>steps=</b> then insert the <b>Statistics</b> variable. If you did step 4, add a space, type <b>weight=</b> and insert that Health Samples variable.</li>
@@ -1342,7 +1342,7 @@ function spAfterRest(){if(SP.auto&&spOn()&&S.settings.spResume&&$("#wo").classLi
 setInterval(()=>{if(spOn()&&!document.hidden&&($("#wo").classList.contains("show")||$("#npWrap")))spRefresh()},5000);
 
 /* ---------- update checker ---------- */
-const APP_V="2026.11.29-15";let NEWV=null;
+const APP_V="2026.11.29-16";let NEWV=null;
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
