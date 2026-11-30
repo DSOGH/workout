@@ -265,6 +265,16 @@ body.nofood nav div{grid-template-columns:repeat(3,1fr)}body.nofood nav a[data-v
 .xbar{margin:12px 0}.xbar div{display:flex;justify-content:space-between;font-size:15px}.xbar .tr{height:8px;border-radius:4px;background:#2C2C2E;margin-top:6px;overflow:hidden}.xbar .tr i{display:block;height:100%;border-radius:4px}
 .repgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}.repgrid button{min-height:52px;border-radius:14px;background:var(--card2);border:0;color:var(--ink);font:700 20px var(--rnd)}
 .ladder{margin:10px 0 0}.ladder div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:.5px solid var(--line);font-size:15px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 17px var(--rnd);color:#000;flex:none}
+.frow2{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}.frow2::-webkit-scrollbar{display:none}
+.fcard{display:block;flex:none;width:132px;background:var(--card);border-radius:18px;padding:14px;border:0;color:var(--ink);text-align:left}.fcard .av{width:44px;height:44px;margin-bottom:10px}.fcard b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fcard small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.live{border-radius:18px;padding:14px;margin:0 0 14px;background:linear-gradient(135deg,rgba(0,216,254,.16),rgba(166,242,13,.12));border:1px solid rgba(0,216,254,.3)}
+.live .hd{display:flex;align-items:center;gap:10px}.live .hd .av{width:34px;height:34px;font-size:15px}.live .hd b{flex:1;font-size:15px}
+.live .hd button{border:0;background:rgba(255,255,255,.1);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.upnow{margin-top:12px;padding:12px;border-radius:14px;background:rgba(0,0,0,.35)}.upnow .k{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--acc)}.upnow .w{font:700 22px var(--rnd);margin-top:2px}.upnow small{color:var(--mute);font-size:14px}
+.upnow.them .k{color:var(--cyn)}
+.cmp{width:100%;border-collapse:collapse;font-size:15px}.cmp td,.cmp th{padding:10px 4px;border-bottom:.5px solid var(--line);text-align:center}.cmp td:first-child,.cmp th:first-child{text-align:left;color:var(--mute);font-weight:500}.cmp th{font-size:13px}.cmp .win{color:var(--acc);font-weight:700}
+.code{font:600 13px ui-monospace,monospace;word-break:break-all;background:var(--card2);border-radius:12px;padding:10px;user-select:all;margin-top:8px}
 body:has(#wo.show) #updToast{top:calc(env(safe-area-inset-top) + 64px)}
 .spbar{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;padding:8px 6px 12px 8px;margin:0 0 10px;border-radius:16px;background:#1c1c1e;min-height:62px;isolation:isolate}
 .spbar .bg{position:absolute;inset:-30px;z-index:-1;background-size:cover;background-position:center;filter:blur(28px) saturate(1.6) brightness(.55);transform:scale(1.2);transition:background-image .4s}
@@ -597,6 +607,8 @@ function renderToday(){
    <div><span style="color:${CYN}">Training</span><b>${tr.v}<small style="color:${CYN}">/${tr.g} ${tr.u}</small></b></div></div></div>
    <div class="wk" style="margin-top:16px">${Array.from({length:7},(_,i)=>{const k=add(ws,i),s=status(k),f=s==="done"?1:dayFrac(k);
      return`<div class="${k===TODAY?"t":""}">${WD[P(k).getDay()][0]}${sessionFor(k)||s==="done"?ring3([{p:f,c:s==="missed"?RED:CYN}],30,5,0):`<span class="rest">–</span>`}</div>`}).join("")}</div></div>`;
+  if(S.inv&&Date.now()-S.inv.at<3*3600e3)h+=`<div class="live"><div class="hd">${avatar(S.inv.n,S.inv.i)}<b>${esc(S.inv.n)} wants to train together<br><small class="mute" style="font-weight:500">${S.inv.m==="together"?`Same workout (${SESS[S.inv.s]?esc(SESS[S.inv.s].name):"their plan"}), taking turns`:"Your own workouts, side by side"}</small></b></div><div style="display:flex;gap:8px;margin-top:12px"><button class="cta" data-act="invjoin" style="margin:0;flex:1">Join</button><button class="btn2" data-act="invno" style="margin:0;flex:1">Not now</button></div></div>`;
+  {const L=liveOk();if(L)h+=`<div class="live"><div class="hd">${avatar(L.with.n,L.with.i)}<b>${L.ok?"Training with "+esc(L.with.n):"Waiting for "+esc(L.with.n)+"…"}<br><small class="mute" style="font-weight:500">${L.mode==="together"?"Same workout · taking turns":"Own workouts · side by side"}</small></b><button data-act="livemenu">Options</button></div>${sessionFor(TODAY)?`<button class="cta" data-act="liveopen" style="margin-top:12px">Open workout</button>`:""}</div>`}
   const recent=S.notes.filter(n=>n.k>=add(TODAY,-1)).slice(-1)[0];
   if(recent)h+=`<div class="banner">${esc(recent.t)}</div>`;
   const ad=adherence();
@@ -623,6 +635,7 @@ function renderToday(){
   h+=`<div class="tiles"><div class="tile"><span style="color:${ORG}">Streak</span><b>${streak()}</b><small>workouts</small></div><div class="tile"><span style="color:${CYN}">This week</span><b>${wkDone}/${wkPlan}</b><small>done</small></div><div class="tile"><span style="color:${GRN}">Best</span><b>${S.best||0}</b><small>streak</small></div></div>
   <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile"><span style="color:${CYN}">Water</span><b>${T.water}<small> oz</small></b><small>daily goal</small></div><div class="tile"><span style="color:${GRN}">Steps</span><b>${T.steps},000</b><small>daily goal</small></div></div>
   ${spOn()?`<div class="list"><button class="li ii" data-act="spopen"><span class="ic" style="background:#1DB954"><svg viewBox="0 0 24 24" style="stroke:#000"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span class="lt"><b>Now Playing</b><small>${SP.st&&SP.st.n?esc(SP.st.n)+" · "+esc(SP.st.a):"Spotify controls"}</small></span><span class="chev">›</span></button></div>`:""}
+  ${NET_OK&&!liveOk()?`<div class="list"><button class="li ii" data-act="trainwith"><span class="ic" style="background:${CYN}"><svg viewBox="0 0 24 24" style="stroke:#000"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5M15 14.5c3 0 5 1.8 5.5 5"/></svg></span><span class="lt"><b>Train with a Friend</b><small>${(S.friends||[]).length?"Take turns or do your own thing":"Add your brother or a buddy"}</small></span><span class="chev">›</span></button></div>`:""}
   <div class="list"><button class="li ii" data-act="prday"><span class="ic" style="background:${ORG}"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span><span class="lt"><b>PR Day</b><small>Test your max on any lift, with a warm-up plan</small></span><span class="chev">›</span></button></div>`;
   $("#v-today").innerHTML=h;
 }
@@ -640,7 +653,7 @@ function openWO(i){
   if(i==null){i=SESS[sid].ex.findIndex(id=>curSet(id)>=0);if(i<0)i=0}
   const dd=S.days[TODAY];if(!dd.startedAt){dd.startedAt=Date.now();save(TODAY)}clearInterval(W.el);const el=()=>{const s=Math.floor(activeMs(S.days[TODAY])/1000);$("#woTime").textContent=(s>=3600?Math.floor(s/3600)+":"+pad(Math.floor(s/60)%60):Math.floor(s/60))+":"+pad(s%60)};el();W.el=setInterval(el,1000);
   W.i=i;primeVals();$("#wo").classList.add("show");document.body.style.overflow="hidden";renderWO();
-  $("#wo").classList.toggle("paused",!!dd.pausedAt);spDraw();spRefresh();
+  $("#wo").classList.toggle("paused",!!dd.pausedAt);spDraw();spRefresh();sendState();
 }
 function askReset(){const d=S.days[TODAY]||{},n=countDone(d);
   openSheet(`<h2>Reset today?</h2><p class="mute" style="margin:6px 0 0">Started by accident? This puts today back to how it was this morning.</p>
@@ -660,7 +673,7 @@ function renderWO(){
   const sid=sessionFor(TODAY),list=SESS[sid].ex,id=list[W.i],e=EX[id],d=S.days[TODAY],a=d.sets[id]||[],cj=curSet(id),sg=suggest(id),L=lastLog(id);
   $("#woCount").textContent=`${W.i+1} of ${list.length}`;
   $("#woSegs").innerHTML=list.map((x,i)=>`<i class="${i===W.i?"cur":curSet(x)<0?"on":""}"></i>`).join("");
-  $("#woBody").innerHTML=`<div class="media"><span class="where">${esc(e.z)}</span>${media(id)}<button class="add" data-act="photo" data-id="${id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${PH[id]?"Retake":"Add your photo"}</button></div>
+  $("#woBody").innerHTML=`${liveCard()}<div class="media"><span class="where">${esc(e.z)}</span>${media(id)}<button class="add" data-act="photo" data-id="${id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${PH[id]?"Retake":"Add your photo"}</button></div>
    <h2 style="margin-top:16px;font-size:26px">${esc(e.n)}</h2><p class="mute sm" style="margin:4px 0 0">${esc(e.m)} · ${e.sets} sets × ${e.lo}–${e.hi} ${e.unit==="sec"?"sec":"reps"} · ${restOf(e)}s rest</p>
    <div class="chips">${e.p.map(x=>`<span class="chip p">${x}</span>`).join("")}${e.s.map(x=>`<span class="chip">${x}</span>`).join("")}</div>
    ${sg.txt?`<div class="banner" style="margin:14px 0 0">${esc(sg.txt)}${e.note?" "+esc(e.note):""}</div>`:""}
@@ -681,7 +694,7 @@ function logSet(){
   const sid=sessionFor(TODAY),list=SESS[sid].ex,id=list[W.i],e=EX[id],d=S.days[TODAY],cj=curSet(id);if(cj<0)return;
   const pb=prevBest(id),todayBest=Math.max(0,...(d.sets[id]||[]).filter(x=>x&&x.done).map(x=>+x.w||0));
   const a=d.sets[id]||(d.sets[id]=[]);a[cj]={w:e.noW?0:W.w,r:W.r,done:true};if(W.r<e.lo)a[cj].miss=true;save(TODAY);
-  spAfterSet();
+  spAfterSet();sendState();
   if(!e.noW&&!e.assist&&pb!=null&&W.w>pb&&W.w>todayBest){toast(`New PR · ${esc(e.n)} · ${W.w} lb`,"pr");beep(1046,.12);beep(1318,.12,.14);beep(1568,.25,.28)}
   const more=curSet(id)>=0,nx=list[W.i+1];
   startTimer(restOf(e),more?`${e.n} · set ${cj+2}`:nx?`Next: ${EX[nx].n}`:"Last set done — finish up");
@@ -723,7 +736,7 @@ function summary(){
   for(const id in d.sets){const e=EX[id];if(!e)continue;const done=d.sets[id].filter(x=>x&&x.done);sets+=done.length;done.forEach(x=>vol+=(+x.w||0)*(+x.r||0));
     if(!e.noW&&!e.assist&&done.length){const best=Math.max(...done.map(x=>+x.w||0)),pb=prevBest(id);if(pb!=null&&best>pb)prs.push([e.n,best,pb])}}
   if(d.pausedAt){d.pausedMs=(d.pausedMs||0)+(Date.now()-d.pausedAt);delete d.pausedAt}const mins=d.startedAt?Math.max(1,Math.round(activeMs(d)/60000)):sessMins(sid),tot=totalSets(sid);
-  d.status="done";d.finishedAt=Date.now();save(TODAY);
+  d.status="done";d.finishedAt=Date.now();save(TODAY);sendState();setTimeout(()=>pubProfile(true),500);
   openSheet(`<div style="text-align:center"><div class="eyebrow" style="color:${GRN}">Workout complete</div><h2 style="margin-top:6px">${esc(SESS[sid].name)}</h2>
    <div style="display:flex;justify-content:center;margin:18px 0 8px">${ring3([{p:sets/tot,c:CYN}],140,20,0)}</div></div>
    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px"><div class="tile"><span style="color:${GRN}">Time</span><b>${mins}<small> min</small></b></div><div class="tile"><span style="color:${CYN}">Sets</span><b>${sets}<small>/${tot}</small></b></div><div class="tile"><span style="color:${RED}">Volume</span><b>${Math.round(vol).toLocaleString()}<small> lb</small></b></div><div class="tile"><span style="color:${ORG}">Streak</span><b>${streak()}</b></div></div>
@@ -1058,6 +1071,161 @@ $("#labelIn").addEventListener("change",ev=>{const f=ev.target.files[0];ev.targe
 document.addEventListener("change",ev=>{if(ev.target.id==="pxSel"){PX=ev.target.value;renderHistory()}});
 document.addEventListener("input",ev=>{if(ev.target.id==="fq"){FQ=ev.target.value;renderFoodList()}});
 
+/* ---------- Friends & training together (ntfy.sh relay, end-to-end encrypted) ---------- */
+const NET_OK=/^https:$/.test(location.protocol)&&!window.claude,RELAY="https://ntfy.sh/";
+const ub64=s=>{s=String(s).replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const rnd=n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
+function me(){if(!S.me||!S.me.id){S.me={id:rnd(12),k:rnd(32)};save()}return S.me}
+const myName=()=>(S.profile&&S.profile.name||"").trim();
+const tIn=id=>"lp"+id+"i",tProf=id=>"lp"+id+"p",tSess=sid=>"lps"+sid;
+const KC={};const ckey=k=>KC[k]||(KC[k]=crypto.subtle.importKey("raw",ub64(k),"AES-GCM",false,["encrypt","decrypt"]));
+async function enc(k,o){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await ckey(k),new TextEncoder().encode(JSON.stringify(o))));const a=new Uint8Array(12+ct.length);a.set(iv);a.set(ct,12);return b64u(a)}
+async function dec(k,s){try{const a=ub64(s);const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(0,12)},await ckey(k),a.slice(12));return JSON.parse(new TextDecoder().decode(pt))}catch(e){return null}}
+async function pub(topic,k,o){if(!NET_OK)return false;try{const r=await fetch(RELAY+topic,{method:"POST",body:await enc(k,o)});return r.ok}catch(e){return false}}
+async function poll(topic,k,since){if(!NET_OK)return[];try{const r=await fetch(RELAY+topic+"/json?poll=1&since="+encodeURIComponent(since||"12h"));if(!r.ok)return[];const out=[];for(const ln of (await r.text()).split("\n")){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch(e){continue}if(m.event!=="message")continue;const x=await dec(k,m.message);if(x)out.push([x,m])}return out}catch(e){return[]}}
+const LS={};
+function listen(topic,k,since,cb){if(!NET_OK)return;unlisten(topic);LS[topic]={k,cb,last:since,seen:new Set(),fails:0};openES(topic)}
+function unlisten(topic){const o=LS[topic];if(o){try{o.es&&o.es.close()}catch(e){}delete LS[topic]}}
+function openES(topic){const o=LS[topic];if(!o)return;try{o.es&&o.es.close()}catch(e){}
+  let es;try{es=new EventSource(RELAY+topic+"/sse?since="+encodeURIComponent(o.last||"10m"))}catch(e){return}o.es=es;
+  es.onopen=()=>{o.fails=0};
+  es.onmessage=async ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m.event!=="message"||o.seen.has(m.id))return;o.seen.add(m.id);o.last=m.id;const x=await dec(o.k,m.message);if(x)o.cb(x,m)};
+  es.onerror=()=>{es.close();if(LS[topic]!==o||o.es!==es)return;o.fails++;setTimeout(()=>{if(LS[topic]===o&&o.es===es)openES(topic)},Math.min(30000,1500*o.fails))}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)for(const t in LS)openES(t)});
+const AVC=["#FA114F","#A6F20D","#00D8FE","#FF9F0A","#BF5AF2","#30D158","#FFD60A"];
+const avatar=(n,id,sz)=>{let x=0;for(const c of String(id||n))x=(x*31+c.charCodeAt(0))>>>0;return`<span class="av" style="background:${AVC[x%AVC.length]}${sz?`;width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.43)}px`:""}">${esc((n||"?").trim()[0]||"?").toUpperCase()}</span>`};
+const friendById=id=>(S.friends||[]).find(f=>f.id===id);
+const ago=t=>{if(!t)return"never";const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" hr ago":Math.round(m/1440)+" days ago"};
+function myCode(){const m=me();return"LP1."+b64u(new TextEncoder().encode(JSON.stringify({i:m.id,k:m.k,n:myName()})))}
+const myLink=()=>SHARE_URL+"#add="+myCode();
+function parseCode(s){s=String(s||"").trim();const m=s.match(/LP1\.[A-Za-z0-9_-]+/);if(!m)return null;try{const o=JSON.parse(new TextDecoder().decode(ub64(m[0].slice(4))));return o&&o.i&&o.k?o:null}catch(e){return null}}
+function upsertFriend(o){if(!S.friends)S.friends=[];if(o.i===me().id)return null;let f=friendById(o.i);if(!f){f={id:o.i,k:o.k,n:o.n||"Friend",added:Date.now()};S.friends.push(f)}else{f.k=o.k;if(o.n)f.n=o.n}save();return f}
+async function addFriendCode(code){const o=parseCode(code);if(!o){toast("That code didn't work. Copy the whole link or code.");return false}
+  if(o.i===me().id){toast("That's your own code. Send it to your friend instead.");return false}
+  const f=upsertFriend(o);await pubProfile(true);await pub(tIn(f.id),f.k,{t:"hello",i:me().id,k:me().k,n:myName()||"Friend"});
+  toast(`${esc(f.n)} added. They'll see you in their friends too.`);startNet();pubProfile(true);pullFriend(f).then(render);render();return true}
+/* my public profile (readable by friends only, encrypted with my key) */
+function myProfile(){const ws=weekStart(TODAY),T=targets();let wd=0,wp=0;const wk=[];for(let i=0;i<7;i++){const k=add(ws,i),sid=sessionFor(k),st=status(k);wk.push([sid||"",st[0]]);if(sid){wp++;if(st==="done")wd++}}
+  const lifts=Object.keys(EX).filter(id=>!EX[id].noW&&!EX[id].assist).map(id=>[id,bestOf(id)]).filter(x=>x[1]).sort((a,b)=>b[1].e1-a[1].e1).slice(0,10).map(([id,b])=>[id,b.w,b.r,b.e1]);
+  const d=S.days[TODAY],sid=sessionFor(TODAY),s=S.settings,p=S.profile||{};
+  return{t:"p",n:myName()||"Friend",gb:p.goalB||"",g:s.goal,ex:p.exp||"",lb:s.lb,ht:s.ft*12+ +s.inch,dpw:s.days.length,kcal:s.trackFood!==false?T.kcal:0,prot:T.prot,
+    st:streak(),b:S.best||0,wd,wp,tot:Object.values(S.days).filter(x=>x.status==="done").length,wk,lifts,td:{s:sid||"",st:status(TODAY),n:countDone(d),tot:sid?totalSets(sid):0},at:Date.now()}}
+async function pubProfile(force){if(!NET_OK||!(S.friends||[]).length)return;const p=myProfile(),sig=JSON.stringify({...p,at:0});
+  if(!force&&S.profSig===sig&&Date.now()-(S.profAt||0)<3*3600e3)return;if(await pub(tProf(me().id),me().k,p)){S.profSig=sig;S.profAt=Date.now();save()}}
+async function pullFriend(f){const msgs=await poll(tProf(f.id),f.k,"12h");const ps=msgs.map(x=>x[0]).filter(x=>x.t==="p");if(ps.length){const p=ps[ps.length-1];if(!f.prof||p.at>=f.prof.at){f.prof=p;if(p.n&&p.n!=="Friend")f.n=p.n;save()}}return f}
+async function pullFriends(){await Promise.all((S.friends||[]).map(pullFriend));if(location.hash.slice(1)==="history"||location.hash.slice(1)==="today"||!location.hash)render()}
+/* inbox */
+function onInbox(x,m){S.inLast=m.id;save();if(!x||x.i===me().id)return;
+  if(x.t==="hello"){const had=friendById(x.i);const f=upsertFriend(x);if(f&&!had){toast(`${esc(f.n)} added you as a friend.`);pubProfile(true).then(()=>pub(tIn(f.id),f.k,{t:"pp",i:me().id}));pullFriend(f).then(render)}}
+  else if(x.t==="pp"){const f=friendById(x.i);if(f)pullFriend(f).then(render)}
+  else if(x.t==="inv"){if(Date.now()-(m.time*1000)>3*3600e3)return;const f=friendById(x.i)||upsertFriend({i:x.i,k:x.k,n:x.n});if(!f)return;S.inv={...x,at:m.time*1000};save();render();
+    toast(`${esc(x.n)} wants to train together.`,"",`<button data-act="invjoin">Join</button>`);beep(880,.12);beep(1175,.2,.15)}
+  else if(x.t==="dec"){if(S.live&&S.live.sid===x.sid){toast(`${esc(x.n)} can't train right now.`);S.live=null;save();render()}}}
+/* live session */
+const LIVE_MAX=6*3600e3;
+function liveOk(){if(S.live&&Date.now()-(S.live.at||0)>LIVE_MAX){S.live=null;save()}return S.live&&!S.live.ended?S.live:null}
+function myState(){const d=S.days[TODAY]||{},sid=sessionFor(TODAY),dd={},tg={};if(sid)for(const id of SESS[sid].ex){tg[id]=EX[id].sets;const a=((d.sets||{})[id]||[]).filter(x=>x&&x.done).map(x=>[+x.w||0,+x.r||0,x.miss?1:0]);if(a.length)dd[id]=a}
+  const cur=sid&&$("#wo").classList.contains("show")?SESS[sid].ex[W.i]:"";return{t:"st",i:me().id,n:myName()||"Friend",s:sid||"",x:cur,d:dd,tg,rest:Tm.go?0:Tm.end,fin:d.status==="done"?1:0,p:d.pausedAt?1:0,m:S.live&&S.live.mode,at:Date.now()}}
+let stT=null,stLast=0;
+function sendState(){const L=liveOk();if(!L)return;clearTimeout(stT);const go=()=>{stLast=Date.now();pub(tSess(L.sid),L.sk,myState())};const wait=1200-(Date.now()-stLast);if(wait>0)stT=setTimeout(go,wait);else go()}
+function liveListen(){const L=liveOk();if(!L)return;listen(tSess(L.sid),L.sk,L.last||"3h",onSess)}
+function turnInfo(){const L=liveOk();if(!L||!L.ps)return null;const sid=sessionFor(TODAY);if(!sid)return null;const ps=L.ps,d=S.days[TODAY]||{};
+  for(const id of SESS[sid].ex){const mine=((d.sets||{})[id]||[]).filter(x=>x&&x.done).length,myT=EX[id].sets,th=(ps.d[id]||[]).length,thT=(ps.tg||{})[id]||myT;
+    if(mine>=myT&&th>=thT)continue;
+    let who;if(mine>=myT)who="them";else if(th>=thT)who="me";else if(mine<th)who="me";else if(th<mine)who="them";else who=L.host?"me":"them";
+    return{id,who,mine,th,myT,thT}}
+  return{done:true}}
+function onSess(x,m){const L=liveOk();if(!L)return;L.last=m.id;if(x.i===me().id){save();return}
+  const prevTurn=turnInfo();
+  if(x.t==="join"){L.ok=true;L.with.n=x.n||L.with.n;toast(`${esc(L.with.n)} joined. Let's go.`);beep(880,.1);beep(1320,.2,.12);sendState()}
+  else if(x.t==="st"){const before=L.ps;L.ok=true;L.ps=x;L.with.n=x.n||L.with.n;
+    if(L.mode==="together"&&x.s&&x.s!==sessionFor(TODAY)&&!countDone(S.days[TODAY])&&!L.host){adoptSession(x.s)}
+    const was=before?Object.values(before.d||{}).flat().length:0,now=Object.values(x.d||{}).flat().length;
+    if(now>was&&$("#wo").classList.contains("show")){const t=turnInfo();if(L.mode==="together"&&t&&t.who==="me"&&!t.done&&(!prevTurn||prevTurn.who!=="me")){say(`Your turn. ${EX[t.id].n}, set ${t.mine+1}.`);beep(988,.15)}
+      else{const last=Object.entries(x.d).map(([id,a])=>[id,a[a.length-1]]).pop();}}}
+  else if(x.t==="mode"){L.mode=x.m;if(x.m==="together"&&x.s&&!L.host&&x.s!==sessionFor(TODAY))adoptSession(x.s);toast(`${esc(L.with.n)} switched to ${x.m==="together"?"same workout, taking turns":"your own workouts"}.`)}
+  else if(x.t==="leave"){L.ended=true;toast(`${esc(L.with.n)} ended the session.`);unlisten(tSess(L.sid))}
+  save();if($("#wo").classList.contains("show"))renderWO();else render()}
+function adoptSession(sid){if(!SESS[sid])return;S.moves[TODAY]={s:sid,from:TODAY};ensureDay(TODAY,sid).session=sid;save(TODAY);save();if($("#wo").classList.contains("show")){W.i=0;primeVals()}}
+async function startLive(fid,mode){const f=friendById(fid);if(!f)return;const sid=rnd(10),sk=rnd(32),hs=sessionFor(TODAY);
+  if(!hs){toast("Today's a rest day. Pick a workout with Train anyway first, then invite.");return}
+  S.live={sid,sk,host:true,with:{i:f.id,n:f.n},mode,ok:false,at:Date.now()};save();liveListen();
+  const ok=await pub(tIn(f.id),f.k,{t:"inv",i:me().id,k:me().k,n:myName()||"Friend",sid,sk,m:mode,s:hs});
+  closeSheet();render();toast(ok?`Invite sent to ${esc(f.n)}. Waiting for them to join…`:"Couldn't reach the internet. Try again.");sendState()}
+function joinLive(){const v=S.inv;if(!v)return;const f=friendById(v.i)||upsertFriend({i:v.i,k:v.k,n:v.n});
+  S.live={sid:v.sid,sk:v.sk,host:false,with:{i:v.i,n:v.n},mode:v.m,ok:true,at:Date.now()};S.inv=null;
+  if(v.m==="together"&&v.s)adoptSession(v.s);save();liveListen();pub(tSess(v.sid),v.sk,{t:"join",i:me().id,n:myName()||"Friend"});sendState();$("#toast").classList.remove("show");
+  if(sessionFor(TODAY))openWO();else render()}
+function declineLive(){const v=S.inv;if(!v)return;const f=friendById(v.i);if(f)pub(tIn(f.id),f.k,{t:"dec",i:me().id,n:myName()||"Friend",sid:v.sid});S.inv=null;save();render()}
+function endLive(){const L=S.live;if(!L)return;pub(tSess(L.sid),L.sk,{t:"leave",i:me().id,n:myName()});unlisten(tSess(L.sid));S.live=null;save();if($("#wo").classList.contains("show"))renderWO();else render();toast("Session ended. Your workout is still saved.")}
+function setLiveMode(m){const L=liveOk();if(!L)return;L.mode=m;save();pub(tSess(L.sid),L.sk,{t:"mode",i:me().id,m,s:sessionFor(TODAY)});sendState();renderWO()}
+function liveCard(){const L=liveOk();if(!L)return"";const n=esc(L.with.n),ps=L.ps,seen=ps?ago(ps.at):"";
+  const hd=`<div class="hd">${avatar(L.with.n,L.with.i)}<b>${L.ok?`Training with ${n}`:`Waiting for ${n}…`}<br><small class="mute" style="font-weight:500">${L.mode==="together"?"Same workout · taking turns":"Own workouts · side by side"}${ps?" · seen "+seen:""}</small></b><button data-act="livemenu">Options</button></div>`;
+  if(!ps)return`<div class="live">${hd}<p class="sm mute" style="margin:10px 0 0">${L.ok?"Connecting…":"They'll get the invite next time Lift Plan is open on their phone."}</p></div>`;
+  const pSid=ps.s,pDone=Object.values(ps.d||{}).flat().length,pTot=Object.values(ps.tg||{}).reduce((a,b)=>a+b,0)||1;
+  const lastE=Object.entries(ps.d||{}).filter(([id])=>EX[id]),lastId=ps.x&&EX[ps.x]?ps.x:(lastE.length?lastE[lastE.length-1][0]:null),la=lastId&&ps.d[lastId]?ps.d[lastId][ps.d[lastId].length-1]:null;
+  const rest=ps.rest&&ps.rest>Date.now()?Math.round((ps.rest-Date.now())/1000):0;
+  if(L.mode==="together"){const t=turnInfo();if(!t)return`<div class="live">${hd}</div>`;
+    if(t.done)return`<div class="live">${hd}<div class="upnow"><div class="k">ALL DONE</div><div class="w">Both of you finished every set</div></div></div>`;
+    const e=EX[t.id],mySg=suggest(t.id),thLast=(ps.d[t.id]||[]).slice(-1)[0];
+    const me1=`<div class="upnow"><div class="k">UP NOW · YOU</div><div class="w">${esc(e.n)}</div><small>Set ${t.mine+1} of ${t.myT}${e.noW?"":` · ${W.i===SESS[sessionFor(TODAY)].ex.indexOf(t.id)?W.w:mySg.w} lb`}</small></div>`;
+    const th1=`<div class="upnow them"><div class="k">UP NOW · ${n.toUpperCase()}</div><div class="w">${esc(e.n)}</div><small>Set ${t.th+1} of ${t.thT}${thLast&&!e.noW?` · last set ${thLast[0]} × ${thLast[1]}`:""}${ps.p?" · paused":""}</small></div>`;
+    const nx=t.who==="me"?(t.th<t.thT?`${n} goes next`:`${n} is done with this one`):(t.mine<t.myT?"You go next — watch their form":"You're done with this one");
+    const jump=SESS[sessionFor(TODAY)].ex.indexOf(t.id);
+    return`<div class="live">${hd}${t.who==="me"?me1:th1}<p class="sm" style="margin:8px 2px 0">${nx}${pSid&&pSid!==sessionFor(TODAY)?` · <span style="color:var(--org)">${n} is on a different workout</span>`:""}</p>${jump>=0&&jump!==W.i?`<button class="btn2" data-act="livejump" data-i="${jump}" style="margin-top:8px">Go to ${esc(e.n)}</button>`:""}</div>`}
+  return`<div class="live">${hd}<div class="upnow them"><div class="k">${n.toUpperCase()} · ${pSid&&SESS[pSid]?esc(SESS[pSid].name).toUpperCase():"WORKOUT"}</div><div class="w">${lastId?esc(EX[lastId].n):"Getting started"}</div><small>${ps.fin?"Finished":rest?`Resting · ${Math.floor(rest/60)}:${pad(rest%60)}`:"Lifting"}${la?` · last ${EX[lastId]&&EX[lastId].noW?"":la[0]+" × "}${la[1]}${la[2]?" (missed)":""}`:""}</small>
+   <div class="tr" style="height:6px;border-radius:3px;background:rgba(255,255,255,.15);margin-top:10px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,pDone/pTot*100)}%;background:var(--cyn)"></i></div><small style="display:block;margin-top:4px">${pDone}/${pTot} sets</small></div></div>`}
+function openLiveMenu(){const L=liveOk();if(!L)return;openSheet(`<h2>Training with ${esc(L.with.n)}</h2><p class="mute sm" style="margin:6px 0 0">Switch anytime. Your sets are always saved to your own log.</p>
+  <button class="opt ${L.mode==="together"?"on":""}" data-act="livemode" data-m="together" style="margin-top:14px"><span><b>Same workout, take turns</b><small>Shows who's up next. You rest while they lift.</small></span></button>
+  <button class="opt ${L.mode==="own"?"on":""}" data-act="livemode" data-m="own"><span><b>Do our own thing</b><small>Each follows your own plan. See what they're on.</small></span></button>
+  <button class="btn2" data-act="liveend" style="color:#FF453A">End session</button><button class="ghost" data-act="sheetclose">Close</button>`)}
+function openTrainWith(){if(!NET_OK){toast("Friends work in the home-screen app, not this preview.");return}
+  const fs=S.friends||[];if(!fs.length){openAddFriend();return}
+  openSheet(`<h2>Train together</h2><p class="mute sm" style="margin:6px 0 0">They get an invite on their phone. Works anywhere, not just the same gym.</p>
+   <div class="list" style="margin-top:12px">${fs.map(f=>`<button class="li" data-act="twpick" data-id="${esc(f.id)}">${avatar(f.n,f.id)}<span class="lt" style="margin-left:10px"><b>${esc(f.n)}</b><small>${f.prof?`streak ${f.prof.st} · ${f.prof.wd}/${f.prof.wp} this week`:"tap to invite"}</small></span><span class="chev">›</span></button>`).join("")}</div>
+   <button class="btn2" data-act="addfriend">Add a friend</button>`)}
+let TWF=null;
+function openTrainMode(fid){TWF=fid;const f=friendById(fid);openSheet(`<h2>With ${esc(f.n)}</h2>
+  <button class="opt" data-act="twgo" data-m="together" style="margin-top:12px"><span><b>Same workout, take turns</b><small>You both do today's ${esc(SESS[sessionFor(TODAY)]?SESS[sessionFor(TODAY)].name:"workout")}. Shows who's up and calls out "your turn".</small></span></button>
+  <button class="opt" data-act="twgo" data-m="own"><span><b>Our own workouts</b><small>Side by side. See what they're doing and how far along they are.</small></span></button>
+  <button class="ghost" data-act="sheetclose">Cancel</button>`)}
+function openAddFriend(){if(!NET_OK){toast("Friends work in the home-screen app, not this preview.");return}
+  openSheet(`<h2>Add a friend</h2>
+   ${myName()?"":`<label class="fld" style="margin-top:12px"><span>Your name (so they know it's you)</span><input id="myNm" placeholder="First name" maxlength="30"></label>`}
+   <p class="sm" style="margin:12px 0 0"><b>1. Send them your link.</b> They tap it (or paste it in Lift Plan → Progress → Add friend) and you're both added automatically. Names, plans and progress fill in on their own.</p>
+   <button class="cta" data-act="sharecode">Send my friend link</button><div class="code">${esc(myLink())}</div>
+   <p class="sm" style="margin:18px 0 0"><b>2. Or paste theirs here</b></p>
+   <textarea id="fcode" rows="3" placeholder="Paste their Lift Plan link or code" style="width:100%;margin-top:8px;font:14px var(--sf);background:var(--card2);color:var(--ink);border:0;border-radius:12px;padding:10px"></textarea>
+   <button class="btn2" data-act="addcode">Add friend</button>
+   <p class="sm mute" style="margin:10px 0 0">Everything you share is encrypted on your phone. Only people you add can read it.</p>`)}
+function fmtH(i){return Math.floor(i/12)+"′"+(i%12)+"″"}
+function openFriend(fid){const f=friendById(fid);if(!f)return;const p=f.prof,m=myProfile(),n=esc(f.n);
+  const row=(l,a,b,hi)=>{const w=hi===undefined?"":(hi>0?[" class='win'",""]:hi<0?[""," class='win'"]:["",""]);return`<tr><td>${l}</td><td${w?w[0]:""}>${a}</td><td${w?w[1]:""}>${b}</td></tr>`};
+  const cmpN=(a,b)=>a>b?1:a<b?-1:0,GL={lean:"Build muscle",recomp:"Recomp",cut:"Lose fat"},GB={lean:"Lean & toned",athletic:"V-taper",muscular:"Big & muscular",strong:"Strong"};
+  let h=`<div style="display:flex;align-items:center;gap:12px">${avatar(f.n,f.id,56)}<div><h2 style="margin:0">${n}</h2><span class="sm mute">${p?"Updated "+ago(p.at):"Waiting for their first update"}</span></div></div>`;
+  if(p){const td=p.td||{};
+    h+=`<div class="card" style="margin-top:14px;padding:12px 16px"><div class="sm mute" style="font-weight:600">TODAY</div><b style="font-size:17px">${td.s&&SESS[td.s]?esc(SESS[td.s].name):"Rest day"}</b><div class="sm mute">${td.st==="done"?"Done ✓":td.st==="skipped"?"Took the day off":td.n?`${td.n}/${td.tot} sets so far`:td.s?"Not started":""}</div></div>
+    <div class="card" style="padding:6px 12px"><table class="cmp"><tr><th></th><th>You</th><th>${n}</th></tr>
+     ${row("Streak",m.st,p.st,cmpN(m.st,p.st))}${row("Best streak",m.b,p.b,cmpN(m.b,p.b))}${row("This week",`${m.wd}/${m.wp}`,`${p.wd}/${p.wp}`,cmpN(m.wd,p.wd))}${row("All-time workouts",m.tot,p.tot,cmpN(m.tot,p.tot))}
+     ${row("Goal",GB[m.gb]||GL[m.g]||"—",GB[p.gb]||GL[p.g]||"—")}${row("Days / week",m.dpw,p.dpw)}${row("Height",fmtH(m.ht),p.ht?fmtH(p.ht):"—")}${row("Weight",m.lb+" lb",p.lb?p.lb+" lb":"—")}${p.kcal&&m.kcal?row("Calories / day",m.kcal.toLocaleString(),p.kcal.toLocaleString()):""}${row("Protein / day",m.prot+"g",p.prot?p.prot+"g":"—")}</table></div>
+    <div class="sech"><span>This week's plans</span></div><div class="card" style="padding:6px 12px"><table class="cmp"><tr><th></th><th>You</th><th>${n}</th></tr>${Array.from({length:7},(_,i)=>{const a=m.wk[i]||["",""],b=(p.wk||[])[i]||["",""],nm=x=>x[0]&&SESS[x[0]]?SESS[x[0]].short+(x[1]==="d"?" ✓":x[1]==="s"||x[1]==="m"?" ✗":""):"Rest";return`<tr><td>${WD[P(add(weekStart(TODAY),i)).getDay()].slice(0,3)}</td><td>${nm(a)}</td><td>${nm(b)}</td></tr>`}).join("")}</table></div>`;
+    const mine=Object.fromEntries(m.lifts.map(x=>[x[0],x])),theirs=Object.fromEntries((p.lifts||[]).map(x=>[x[0],x])),ids=[...new Set([...Object.keys(mine),...Object.keys(theirs)])].filter(id=>EX[id]);
+    if(ids.length)h+=`<div class="sech"><span>Strength</span><span>est. 1-rep max</span></div><div class="card" style="padding:6px 12px"><table class="cmp"><tr><th></th><th>You</th><th>${n}</th></tr>${ids.map(id=>{const a=mine[id],b=theirs[id];return row(esc(EX[id].n),a?`${a[3]}<br><small class="mute">${a[1]}×${a[2]}</small>`:"—",b?`${b[3]}<br><small class="mute">${b[1]}×${b[2]}</small>`:"—",a&&b?cmpN(a[3],b[3]):undefined)}).join("")}</table></div>`}
+  else h+=`<p class="mute" style="margin:14px 0">Their stats show up once they open Lift Plan.</p>`;
+  h+=`<button class="cta" data-act="twpick" data-id="${esc(f.id)}">Train together</button><button class="btn2" data-act="frefresh" data-id="${esc(f.id)}">Refresh</button><button class="ghost" data-act="fremove" data-id="${esc(f.id)}" style="color:#FF453A">Remove friend</button>`;
+  openSheet(h)}
+function friendsSection(){if(!NET_OK)return"";const fs=S.friends||[];
+  return`<div class="sech"><span>Friends</span><button class="sm" data-act="addfriend" style="background:none;border:0;color:var(--acc);font-weight:600;padding:0">Add ›</button></div>
+  <div class="frow2">${fs.map(f=>{const p=f.prof;return`<button class="fcard" data-act="friend" data-id="${esc(f.id)}">${avatar(f.n,f.id)}<b>${esc(f.n)}</b><small>${p?`🔥 ${p.st} · ${p.wd}/${p.wp} this wk`:"waiting…"}</small><small>${p&&p.td&&p.td.s&&SESS[p.td.s]?(p.td.st==="done"?"Done today ✓":"Today: "+SESS[p.td.s].short):"Rest day"}</small></button>`}).join("")}
+   <button class="fcard" data-act="addfriend" style="display:grid;place-items:center;text-align:center;color:var(--acc)"><span style="font-size:30px;line-height:1">+</span><small style="color:var(--acc)">Add friend</small></button></div>`}
+let netStarted=false;
+function startNet(){if(!NET_OK||!S.onboarded)return;me();
+  if(!netStarted||!LS[tIn(me().id)])listen(tIn(me().id),me().k,S.inLast||"12h",onInbox);liveListen();netStarted=true;
+  pubProfile();pullFriends()}
+setInterval(()=>{if(!document.hidden&&NET_OK&&S.onboarded){pubProfile();if((S.friends||[]).length&&Date.now()-(startNet.pf||0)>15*60e3){startNet.pf=Date.now();pullFriends()}}},60e3);
+function pendingAdd(){const m=location.hash.match(/^#add=(.+)$/);if(!m)return;const code=decodeURIComponent(m[1]);history.replaceState(null,"",location.pathname+"#history");
+  if(S.onboarded)addFriendCode(code);else{S.pendAdd=code;save()}}
+
 /* ---------- Spotify (Web API, PKCE; each person uses their own Client ID) ---------- */
 const SPK="liftplan-sp",SP={cid:"",rt:null,tok:null,exp:0,st:null,auto:false,busy:false};
 const SP_REDIR=location.origin+location.pathname.replace(/index\.html$/,"");
@@ -1142,7 +1310,7 @@ function spAfterRest(){if(SP.auto&&spOn()&&S.settings.spResume&&$("#wo").classLi
 setInterval(()=>{if(spOn()&&!document.hidden&&($("#wo").classList.contains("show")||$("#npWrap")))spRefresh()},5000);
 
 /* ---------- update checker ---------- */
-const APP_V="2026.11.29-12";let NEWV=null;
+const APP_V="2026.11.29-13";let NEWV=null;
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
@@ -1232,6 +1400,7 @@ function obFinish(){const o=OB,pl=obPlan(o),s=S.settings;
   Object.assign(s,{sex:o.sex,age:o.age,ft:o.ft,inch:o.inch,lb:o.lb,days:[...o.days],start:o.start,gym:o.pf?"Planet Fitness":(o.gym||"My gym"),city:o.city,pf:o.pf,cardio:o.cardio,trackFood:o.trackFood,goal:pl.goal,adj:pl.adj,act:pl.act,protF:pl.protF});
   S.profile={name:o.name,now:o.now,goalB:o.goalB,focus:o.focus,exp:o.exp,bw:o.bw,br:o.br,at:Date.now()};S.onboarded=true;
   applyProfile();save();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  setTimeout(()=>{startNet();if(S.pendAdd){const c=S.pendAdd;S.pendAdd=null;save();addFriendCode(c)}},600);
   closeOB();location.hash="today";render();toast(`You're all set${o.name?", "+esc(o.name.split(" ")[0]):""}. Your first workout is ready.`)}
 /* plan tuning from profile: sets for focus muscles, starting weights */
 function applyProfile(){const p=S.profile||{},sx=S.settings.sex,foc=new Set(FOCUS.filter(f=>(p.focus||[]).includes(f[0])).flatMap(f=>f[1]));
@@ -1264,6 +1433,7 @@ function renderHistory(){
   const total=Object.values(S.days).filter(d=>d.status==="done"||countDone(d)>=totalSets(d.session)*.5).length;
   let h=`<div class="top"><div><div class="eyebrow">Trends & records</div><h1>Progress</h1></div></div>
   <div class="tiles"><div class="tile"><span style="color:${ORG}">Streak</span><b>${streak()}</b><small>best ${S.best||0}</small></div><div class="tile"><span style="color:${CYN}">Workouts</span><b>${total}</b><small>all time</small></div><div class="tile"><span style="color:${GRN}">4-week</span><b>${ad?ad.p+"%":"—"}</b><small>done</small></div></div>`;
+  h+=friendsSection();
   // workouts per week
   const wks=Array.from({length:8},(_,i)=>{const s0=add(ws,-7*(7-i));let n=0,p=0;for(let j=0;j<7;j++){const k=add(s0,j);if(k>TODAY)break;const st=status(k);if(sessionFor(k)||st==="done")p++;if(st==="done")n++}return{s0,n,p}});
   const wm=Math.max(5,...wks.map(w=>w.n));
@@ -1363,6 +1533,22 @@ document.addEventListener("click",async ev=>{
    case"dropw":W.w=MISSW;renderWO();$("#toast").classList.remove("show");break;
    case"pause":pauseWO();break;
    case"reset":askReset();break;
+   case"addfriend":openAddFriend();break;
+   case"sharecode":{const nm=$("#myNm");if(nm&&nm.value.trim()){S.profile={...(S.profile||{}),name:nm.value.trim().slice(0,30)};save()}if(!myName()){toast("Add your name first.");break}const url=myLink(),txt=`Add me on Lift Plan so we can train together: ${url}`;try{if(navigator.share){await navigator.share({title:"Lift Plan",text:txt});break}}catch(err){break}try{await navigator.clipboard.writeText(url);toast("Link copied. Send it to your friend.")}catch(err){toast("Copy the link shown below.")}break}
+   case"addcode":{const nm=$("#myNm");if(nm&&nm.value.trim()){S.profile={...(S.profile||{}),name:nm.value.trim().slice(0,30)};save()}if(await addFriendCode(($("#fcode")||{}).value))closeSheet();break}
+   case"friend":openFriend(b.dataset.id);break;
+   case"frefresh":{const f=friendById(b.dataset.id);if(f){await pullFriend(f);openFriend(f.id);render()}break}
+   case"fremove":S.friends=(S.friends||[]).filter(f=>f.id!==b.dataset.id);save();closeSheet();render();break;
+   case"trainwith":openTrainWith();break;
+   case"twpick":openTrainMode(b.dataset.id);break;
+   case"twgo":startLive(TWF,b.dataset.m);break;
+   case"invjoin":joinLive();break;
+   case"invno":declineLive();break;
+   case"livemenu":openLiveMenu();break;
+   case"livemode":closeSheet();setLiveMode(b.dataset.m);break;
+   case"liveend":closeSheet();endLive();break;
+   case"livejump":W.i=+b.dataset.i;primeVals();renderWO();sendState();break;
+   case"liveopen":openWO();break;
    case"doreset":resetDay();break;
    case"resume":resumeWO();break;
    case"pauseleave":closeWO();break;
@@ -1381,8 +1567,8 @@ document.addEventListener("click",async ev=>{
    case"spconnect":spConnect(($("#spCid")||{}).value);break;
    case"spdisc":SP.rt=null;SP.tok=null;SP.st=null;spSave();render();toast("Spotify disconnected.");break;
    case"sptest":await spRefresh();toast(SP.st&&SP.st.n?`Now playing: ${esc(SP.st.n)} · ${esc(SP.st.a)}`:SP.st&&SP.st.err==="premium"?"Connected, but pause and skip need Spotify Premium.":"Connected. Nothing is playing right now.");break;
-   case"prev":if(W.i>0){W.i--;primeVals();renderWO()}break;
-   case"next":{const n=SESS[sessionFor(TODAY)].ex.length;if(W.i<n-1){W.i++;primeVals();renderWO()}else summary();break}
+   case"prev":if(W.i>0){W.i--;primeVals();renderWO();sendState()}break;
+   case"next":{const n=SESS[sessionFor(TODAY)].ex.length;if(W.i<n-1){W.i++;primeVals();renderWO();sendState()}else summary();break}
    case"t+":Tm.end+=15000;Tm.dur+=15;tick();break;
    case"tskip":endRest();break;
    case"photo":photoFor=b.dataset.id;$("#photoIn").click();break;
@@ -1451,8 +1637,8 @@ function render(){
   ({today:renderToday,food:renderFood,history:renderHistory,profile:renderProfile})[v]();
 }
 window.addEventListener("scroll",()=>$("#navbar").classList.toggle("show",scrollY>48),{passive:true});
-window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
-processMisses();render();spCallback();
+window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#add="))return pendingAdd();render();window.scrollTo(0,0)});
+pendingAdd();processMisses();render();spCallback();setTimeout(startNet,800);
 (async()=>{
   if(!HAD_DATA){const r=await idbLoad();if(r&&r.S){try{const o=JSON.parse(r.S);if(o&&o.settings){S={...S,...o,settings:{...DEF,...o.settings}};if(!S.food)S.food={};if(!Array.isArray(S.myFoods))S.myFoods=[];try{PH=JSON.parse(r.PH||"{}")||{}}catch(e){}try{localStorage.setItem("liftplan",JSON.stringify(S))}catch(e){}applyProfile();processMisses();render()}}catch(e){}}}
   else idbWrite();
