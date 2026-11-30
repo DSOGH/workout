@@ -442,7 +442,7 @@ const P=k=>{const[a,b,c]=k.split("-").map(Number);return new Date(a,b-1,c)};
 const add=(k,n)=>{const d=P(k);d.setDate(d.getDate()+n);return K(d)};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let TODAY=K(new Date());
-const DEF={days:[1,2,3,5,6],start:"17:30",age:20,ft:5,inch:10,lb:170,sex:"m",goal:"lean",adj:null,act:1.55,protF:1,gym:"Planet Fitness",city:"",pf:true,cardio:true,threshold:2,sound:true,voice:true,wake:true,restScale:1,shortcut:"Rest Timer",trackFood:true,spPause:true,spResume:true};
+const DEF={days:[1,2,3,5,6],start:"17:30",age:20,ft:5,inch:10,lb:170,sex:"m",goal:"lean",adj:null,act:1.55,protF:1,gym:"Planet Fitness",city:"",pf:true,cardio:true,threshold:2,sound:true,voice:true,wake:true,restScale:1,shortcut:"Rest Timer",trackFood:true,spPause:true,spResume:true,hShortcut:"Lift Plan Health",hWeight:true};
 let S={settings:{...DEF},days:{},moves:{},processed:{},notes:[],startK:TODAY,best:0};
 let PH={};
 try{const raw=localStorage.getItem("liftplan");if(raw){const o=JSON.parse(raw);S={...S,...o,settings:{...DEF,...(o.settings||{})}}}}catch(e){}
@@ -633,7 +633,7 @@ function renderToday(){
   }
   if(d&&(countDone(d)||d.startedAt||d.status==="done"||d.status==="skipped"||(S.moves[TODAY]&&S.moves[TODAY].from===TODAY)))h+=`<button class="ghost" data-act="reset" style="color:#FF453A;margin-top:-4px">Reset today's workout</button>`;
   h+=`<div class="tiles"><div class="tile"><span style="color:${ORG}">Streak</span><b>${streak()}</b><small>workouts</small></div><div class="tile"><span style="color:${CYN}">This week</span><b>${wkDone}/${wkPlan}</b><small>done</small></div><div class="tile"><span style="color:${GRN}">Best</span><b>${S.best||0}</b><small>streak</small></div></div>
-  <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile"><span style="color:${CYN}">Water</span><b>${T.water}<small> oz</small></b><small>daily goal</small></div><div class="tile"><span style="color:${GRN}">Steps</span><b>${T.steps},000</b><small>daily goal</small></div></div>
+  <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile"><span style="color:${CYN}">Water</span><b>${T.water}<small> oz</small></b><small>daily goal</small></div><button class="tile" data-act="steps" style="text-align:left;border:0;color:inherit;font:inherit">${(()=>{const hs=(S.health||{})[TODAY],st=hs&&hs.steps,g=T.steps*1000;return`<span style="color:${GRN}">Steps</span><b>${st!=null?st.toLocaleString():"—"}</b><small>${st!=null?`of ${g.toLocaleString()} · ${ago(hs.at)}`:"tap to sync Health"}</small>${st!=null?`<div style="height:5px;border-radius:3px;background:rgba(166,242,13,.2);margin-top:8px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,st/g*100)}%;background:${GRN}"></i></div>`:""}`})()}</button></div>
   ${spOn()?`<div class="list"><button class="li ii" data-act="spopen"><span class="ic" style="background:#1DB954"><svg viewBox="0 0 24 24" style="stroke:#000"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span class="lt"><b>Now Playing</b><small>${SP.st&&SP.st.n?esc(SP.st.n)+" · "+esc(SP.st.a):"Spotify controls"}</small></span><span class="chev">›</span></button></div>`:""}
   ${NET_OK&&!liveOk()?`<div class="list"><button class="li ii" data-act="trainwith"><span class="ic" style="background:${CYN}"><svg viewBox="0 0 24 24" style="stroke:#000"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5M15 14.5c3 0 5 1.8 5.5 5"/></svg></span><span class="lt"><b>Train with a Friend</b><small>${(S.friends||[]).length?"Take turns or do your own thing":"Add your brother or a buddy"}</small></span><span class="chev">›</span></button></div>`:""}
   <div class="list"><button class="li ii" data-act="prday"><span class="ic" style="background:${ORG}"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span><span class="lt"><b>PR Day</b><small>Test your max on any lift, with a warm-up plan</small></span><span class="chev">›</span></button></div>`;
@@ -1109,7 +1109,7 @@ function myProfile(){const ws=weekStart(TODAY),T=targets();let wd=0,wp=0;const w
   const lifts=Object.keys(EX).filter(id=>!EX[id].noW&&!EX[id].assist).map(id=>[id,bestOf(id)]).filter(x=>x[1]).sort((a,b)=>b[1].e1-a[1].e1).slice(0,10).map(([id,b])=>[id,b.w,b.r,b.e1]);
   const d=S.days[TODAY],sid=sessionFor(TODAY),s=S.settings,p=S.profile||{};
   return{t:"p",n:myName()||"Friend",gb:p.goalB||"",g:s.goal,ex:p.exp||"",lb:s.lb,ht:s.ft*12+ +s.inch,dpw:s.days.length,kcal:s.trackFood!==false?T.kcal:0,prot:T.prot,
-    st:streak(),b:S.best||0,wd,wp,tot:Object.values(S.days).filter(x=>x.status==="done").length,wk,lifts,td:{s:sid||"",st:status(TODAY),n:countDone(d),tot:sid?totalSets(sid):0},at:Date.now()}}
+    st:streak(),b:S.best||0,wd,wp,tot:Object.values(S.days).filter(x=>x.status==="done").length,wk,lifts,td:{s:sid||"",st:status(TODAY),n:countDone(d),tot:sid?totalSets(sid):0},stp:((S.health||{})[TODAY]||{}).steps??null,at:Date.now()}}
 async function pubProfile(force){if(!NET_OK||!(S.friends||[]).length)return;const p=myProfile(),sig=JSON.stringify({...p,at:0});
   if(!force&&S.profSig===sig&&Date.now()-(S.profAt||0)<3*3600e3)return;if(await pub(tProf(me().id),me().k,p)){S.profSig=sig;S.profAt=Date.now();save()}}
 async function pullFriend(f){const msgs=await poll(tProf(f.id),f.k,"12h");const ps=msgs.map(x=>x[0]).filter(x=>x.t==="p");if(ps.length){const p=ps[ps.length-1];if(!f.prof||p.at>=f.prof.at){f.prof=p;if(p.n&&p.n!=="Friend")f.n=p.n;save()}}return f}
@@ -1207,7 +1207,7 @@ function openFriend(fid){const f=friendById(fid);if(!f)return;const p=f.prof,m=m
     h+=`<div class="card" style="margin-top:14px;padding:12px 16px"><div class="sm mute" style="font-weight:600">TODAY</div><b style="font-size:17px">${td.s&&SESS[td.s]?esc(SESS[td.s].name):"Rest day"}</b><div class="sm mute">${td.st==="done"?"Done ✓":td.st==="skipped"?"Took the day off":td.n?`${td.n}/${td.tot} sets so far`:td.s?"Not started":""}</div></div>
     <div class="card" style="padding:6px 12px"><table class="cmp"><tr><th></th><th>You</th><th>${n}</th></tr>
      ${row("Streak",m.st,p.st,cmpN(m.st,p.st))}${row("Best streak",m.b,p.b,cmpN(m.b,p.b))}${row("This week",`${m.wd}/${m.wp}`,`${p.wd}/${p.wp}`,cmpN(m.wd,p.wd))}${row("All-time workouts",m.tot,p.tot,cmpN(m.tot,p.tot))}
-     ${row("Goal",GB[m.gb]||GL[m.g]||"—",GB[p.gb]||GL[p.g]||"—")}${row("Days / week",m.dpw,p.dpw)}${row("Height",fmtH(m.ht),p.ht?fmtH(p.ht):"—")}${row("Weight",m.lb+" lb",p.lb?p.lb+" lb":"—")}${p.kcal&&m.kcal?row("Calories / day",m.kcal.toLocaleString(),p.kcal.toLocaleString()):""}${row("Protein / day",m.prot+"g",p.prot?p.prot+"g":"—")}</table></div>
+     ${row("Goal",GB[m.gb]||GL[m.g]||"—",GB[p.gb]||GL[p.g]||"—")}${row("Days / week",m.dpw,p.dpw)}${row("Height",fmtH(m.ht),p.ht?fmtH(p.ht):"—")}${row("Weight",m.lb+" lb",p.lb?p.lb+" lb":"—")}${p.kcal&&m.kcal?row("Calories / day",m.kcal.toLocaleString(),p.kcal.toLocaleString()):""}${row("Protein / day",m.prot+"g",p.prot?p.prot+"g":"—")}${m.stp!=null||p.stp!=null?row("Steps today",m.stp!=null?m.stp.toLocaleString():"—",p.stp!=null?p.stp.toLocaleString():"—",m.stp!=null&&p.stp!=null?cmpN(m.stp,p.stp):undefined):""}</table></div>
     <div class="sech"><span>This week's plans</span></div><div class="card" style="padding:6px 12px"><table class="cmp"><tr><th></th><th>You</th><th>${n}</th></tr>${Array.from({length:7},(_,i)=>{const a=m.wk[i]||["",""],b=(p.wk||[])[i]||["",""],nm=x=>x[0]&&SESS[x[0]]?SESS[x[0]].short+(x[1]==="d"?" ✓":x[1]==="s"||x[1]==="m"?" ✗":""):"Rest";return`<tr><td>${WD[P(add(weekStart(TODAY),i)).getDay()].slice(0,3)}</td><td>${nm(a)}</td><td>${nm(b)}</td></tr>`}).join("")}</table></div>`;
     const mine=Object.fromEntries(m.lifts.map(x=>[x[0],x])),theirs=Object.fromEntries((p.lifts||[]).map(x=>[x[0],x])),ids=[...new Set([...Object.keys(mine),...Object.keys(theirs)])].filter(id=>EX[id]);
     if(ids.length)h+=`<div class="sech"><span>Strength</span><span>est. 1-rep max</span></div><div class="card" style="padding:6px 12px"><table class="cmp"><tr><th></th><th>You</th><th>${n}</th></tr>${ids.map(id=>{const a=mine[id],b=theirs[id];return row(esc(EX[id].n),a?`${a[3]}<br><small class="mute">${a[1]}×${a[2]}</small>`:"—",b?`${b[3]}<br><small class="mute">${b[1]}×${b[2]}</small>`:"—",a&&b?cmpN(a[3],b[3]):undefined)}).join("")}</table></div>`}
@@ -1225,6 +1225,37 @@ function startNet(){if(!NET_OK||!S.onboarded)return;me();
 setInterval(()=>{if(!document.hidden&&NET_OK&&S.onboarded){pubProfile();if((S.friends||[]).length&&Date.now()-(startNet.pf||0)>15*60e3){startNet.pf=Date.now();pullFriends()}}},60e3);
 function pendingAdd(){const m=location.hash.match(/^#add=(.+)$/);if(!m)return;const code=decodeURIComponent(m[1]);history.replaceState(null,"",location.pathname+"#history");
   if(S.onboarded)addFriendCode(code);else{S.pendAdd=code;save()}}
+
+/* ---------- Apple Health via iOS Shortcut + clipboard ---------- */
+let HP=0;
+function parseHealth(t){t=String(t||"");const num=re=>{const m=t.match(re);return m?parseFloat(m[1].replace(/,/g,"")):null};
+  let steps=num(/steps?\s*[=:]?\s*([\d,]+(?:\.\d+)?)/i),lb=num(/weight\s*[=:]?\s*([\d,]+(?:\.\d+)?)/i),act=num(/active\s*[=:]?\s*([\d,]+(?:\.\d+)?)/i);
+  if(steps==null&&/^\s*[\d,]+(\.\d+)?\s*$/.test(t))steps=parseFloat(t.replace(/,/g,""));
+  if(lb!=null&&/kg/i.test((t.match(/weight[^\n]*/i)||[""])[0]))lb=Math.round(lb*2.2046*10)/10;
+  return{steps:steps!=null&&steps>=0&&steps<200000?Math.round(steps):null,lb:lb!=null&&lb>60&&lb<700?Math.round(lb*10)/10:null,act:act!=null&&act>=0&&act<10000?Math.round(act):null}}
+function applyHealth(r,src){if(r.steps==null&&r.lb==null&&r.act==null)return false;if(!S.health)S.health={};const cur=S.health[TODAY]||{};
+  if(r.steps!=null)cur.steps=r.steps;if(r.act!=null)cur.act=r.act;if(r.lb!=null){cur.lb=r.lb;if(S.settings.hWeight&&Math.abs(r.lb-S.settings.lb)>=.5){S.settings.lb=r.lb;applyProfile()}}
+  cur.at=Date.now();cur.src=src;S.health[TODAY]=cur;save();render();
+  toast([r.steps!=null?`${r.steps.toLocaleString()} steps`:"",r.lb!=null?`${r.lb} lb`:"",r.act!=null?`${r.act} active cal`:""].filter(Boolean).join(" · ")+" synced");return true}
+async function pasteHealth(){try{const t=await navigator.clipboard.readText();if(applyHealth(parseHealth(t),"health")){closeSheet();return}toast("Nothing from Health on the clipboard. Run the shortcut first.")}catch(e){toast("Couldn't read the clipboard. Tap Paste when iPhone asks.")}}
+function runHealth(){HP=Date.now();location.href=`shortcuts://run-shortcut?name=${encodeURIComponent(S.settings.hShortcut||"Lift Plan Health")}`}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&HP&&Date.now()-HP<5*60e3){HP=0;setTimeout(()=>toast("Back from Health?","",`<button data-act="hpaste">Paste</button>`),400)}});
+function openSteps(){const T=targets(),hs=(S.health||{})[TODAY]||{},sc=esc(S.settings.hShortcut||"Lift Plan Health");
+  const days=Array.from({length:7},(_,i)=>add(TODAY,i-6)),vals=days.map(k=>((S.health||{})[k]||{}).steps||0),mx=Math.max(T.steps*1000*1.1,...vals);
+  openSheet(`<h2>Steps</h2><p class="mute sm" style="margin:6px 0 0">Goal ${(T.steps*1000).toLocaleString()} a day${S.settings.goal==="cut"?" (higher while losing fat)":""}.</p>
+   <div class="card" style="margin-top:12px"><div class="w7"><div class="goal" style="bottom:${(24+T.steps*1000/mx*110).toFixed(0)}px"></div>${days.map((k,i)=>`<div class="c"><span class="gl" style="color:#fff">${vals[i]?(vals[i]/1000).toFixed(1)+"k":""}</span><div class="bv ${vals[i]?"":"e"}" style="height:${Math.max(2,vals[i]/mx*110)}px;background:${GRN}"></div><span style="${k===TODAY?"color:#fff":""}">${WD[P(k).getDay()][0]}</span></div>`).join("")}</div></div>
+   <button class="cta" data-act="hrun">Sync from Apple Health</button><button class="btn2" data-act="hpaste">Paste from Health</button>
+   <label class="row" style="margin-top:8px"><span>Or type today's steps</span><input id="stepIn" inputmode="numeric" value="${hs.steps!=null?hs.steps:""}" placeholder="e.g. 7500" style="max-width:40%"></label><button class="btn2" data-act="hmanual">Save steps</button>
+   <details class="how" style="margin-top:12px"><summary>Set up the Health shortcut (one time, 3 min)</summary><ol class="sm" style="padding-left:20px;margin:0 0 12px">
+    <li>Open <b>Shortcuts</b> → <b>+</b>. Name it <b>${sc}</b>.</li>
+    <li>Add <b>Find Health Samples</b>. Type: <b>Steps</b>. Add filter <b>Start Date is Today</b>.</li>
+    <li>Add <b>Calculate Statistics</b> → <b>Sum</b> of Health Samples.</li>
+    <li><i>Optional:</i> add another <b>Find Health Samples</b>. Type: <b>Weight</b>, Sort by <b>Start Date</b>, <b>Latest First</b>, Limit <b>1</b>.</li>
+    <li>Add <b>Text</b> and type <b>steps=</b> then insert the <b>Statistics</b> variable. If you did step 4, add a space, type <b>weight=</b> and insert that Health Samples variable.</li>
+    <li>Add <b>Copy to Clipboard</b>.</li>
+    <li>Run it once and tap <b>Allow</b> when it asks for Health access.</li></ol>
+    <p class="sm" style="margin:0 0 12px">Then: tap <b>Sync from Apple Health</b>, come back to Lift Plan, tap <b>Paste</b>. ${S.settings.hWeight?"Your weight from Health also updates your calorie and protein targets.":""}</p>
+    <label class="row"><span>Shortcut name</span><input data-s="hShortcut" value="${sc}"></label><label class="row"><span>Use Health weight</span><input type="checkbox" class="tog" data-s="hWeight" ${S.settings.hWeight?"checked":""}></label></details>`)}
 
 /* ---------- Spotify (Web API, PKCE; each person uses their own Client ID) ---------- */
 const SPK="liftplan-sp",SP={cid:"",rt:null,tok:null,exp:0,st:null,auto:false,busy:false};
@@ -1310,7 +1341,7 @@ function spAfterRest(){if(SP.auto&&spOn()&&S.settings.spResume&&$("#wo").classLi
 setInterval(()=>{if(spOn()&&!document.hidden&&($("#wo").classList.contains("show")||$("#npWrap")))spRefresh()},5000);
 
 /* ---------- update checker ---------- */
-const APP_V="2026.11.29-13";let NEWV=null;
+const APP_V="2026.11.29-14";let NEWV=null;
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
@@ -1533,6 +1564,10 @@ document.addEventListener("click",async ev=>{
    case"dropw":W.w=MISSW;renderWO();$("#toast").classList.remove("show");break;
    case"pause":pauseWO();break;
    case"reset":askReset();break;
+   case"steps":openSteps();break;
+   case"hrun":runHealth();break;
+   case"hpaste":$("#toast").classList.remove("show");pasteHealth();break;
+   case"hmanual":{const v=parseInt(String(($("#stepIn")||{}).value||"").replace(/\D/g,""));if(v>=0&&v<200000){applyHealth({steps:v,lb:null,act:null},"manual");closeSheet()}break}
    case"addfriend":openAddFriend();break;
    case"sharecode":{const nm=$("#myNm");if(nm&&nm.value.trim()){S.profile={...(S.profile||{}),name:nm.value.trim().slice(0,30)};save()}if(!myName()){toast("Add your name first.");break}const url=myLink(),txt=`Add me on Lift Plan so we can train together: ${url}`;try{if(navigator.share){await navigator.share({title:"Lift Plan",text:txt});break}}catch(err){break}try{await navigator.clipboard.writeText(url);toast("Link copied. Send it to your friend.")}catch(err){toast("Copy the link shown below.")}break}
    case"addcode":{const nm=$("#myNm");if(nm&&nm.value.trim()){S.profile={...(S.profile||{}),name:nm.value.trim().slice(0,30)};save()}if(await addFriendCode(($("#fcode")||{}).value))closeSheet();break}
