@@ -1238,15 +1238,15 @@ function applyHealth(r,src){if(r.steps==null&&r.lb==null&&r.act==null)return fal
   cur.at=Date.now();cur.src=src;S.health[TODAY]=cur;save();render();
   toast([r.steps!=null?`${r.steps.toLocaleString()} steps`:"",r.lb!=null?`${r.lb} lb`:"",r.act!=null?`${r.act} active cal`:""].filter(Boolean).join(" · ")+" synced");return true}
 async function pasteHealth(){try{const t=await navigator.clipboard.readText();if(applyHealth(parseHealth(t),"health")){closeSheet();return}toast("Nothing from Health on the clipboard. Run the shortcut first.")}catch(e){toast("Couldn't read the clipboard. Tap Paste when iPhone asks.")}}
-function runHealth(){HP=Date.now();location.href=`shortcuts://run-shortcut?name=${encodeURIComponent(S.settings.hShortcut||"Lift Plan Health")}`}
+function runHealth(force){if(!S.hSetup&&!force){openSteps(true);return}S.hSetup=true;save();HP=Date.now();location.href=`shortcuts://run-shortcut?name=${encodeURIComponent(S.settings.hShortcut||"Lift Plan Health")}`}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&HP&&Date.now()-HP<5*60e3){HP=0;setTimeout(()=>toast("Back from Health?","",`<button data-act="hpaste">Paste</button>`),400)}});
-function openSteps(){const T=targets(),hs=(S.health||{})[TODAY]||{},sc=esc(S.settings.hShortcut||"Lift Plan Health");
+function openSteps(setup){const T=targets(),hs=(S.health||{})[TODAY]||{},sc=esc(S.settings.hShortcut||"Lift Plan Health");
   const days=Array.from({length:7},(_,i)=>add(TODAY,i-6)),vals=days.map(k=>((S.health||{})[k]||{}).steps||0),mx=Math.max(T.steps*1000*1.1,...vals);
   openSheet(`<h2>Steps</h2><p class="mute sm" style="margin:6px 0 0">Goal ${(T.steps*1000).toLocaleString()} a day${S.settings.goal==="cut"?" (higher while losing fat)":""}.</p>
    <div class="card" style="margin-top:12px"><div class="w7"><div class="goal" style="bottom:${(24+T.steps*1000/mx*110).toFixed(0)}px"></div>${days.map((k,i)=>`<div class="c"><span class="gl" style="color:#fff">${vals[i]?(vals[i]/1000).toFixed(1)+"k":""}</span><div class="bv ${vals[i]?"":"e"}" style="height:${Math.max(2,vals[i]/mx*110)}px;background:${GRN}"></div><span style="${k===TODAY?"color:#fff":""}">${WD[P(k).getDay()][0]}</span></div>`).join("")}</div></div>
    <button class="cta" data-act="hrun">Sync from Apple Health</button><button class="btn2" data-act="hpaste">Paste from Health</button>
    <label class="row" style="margin-top:8px"><span>Or type today's steps</span><input id="stepIn" inputmode="numeric" value="${hs.steps!=null?hs.steps:""}" placeholder="e.g. 7500" style="max-width:40%"></label><button class="btn2" data-act="hmanual">Save steps</button>
-   <details class="how" style="margin-top:12px"><summary>Set up the Health shortcut (one time, 3 min)</summary><ol class="sm" style="padding-left:20px;margin:0 0 12px">
+   ${setup?`<div class="banner" style="margin:12px 0 0">First, make the shortcut below. Your iPhone said it couldn't find it because it doesn't exist yet. Name it exactly <b>${sc}</b>.</div>`:""}<details class="how" style="margin-top:12px" ${setup||!S.hSetup?"open":""}><summary>Set up the Health shortcut (one time, 3 min)</summary><ol class="sm" style="padding-left:20px;margin:0 0 12px">
     <li>Open <b>Shortcuts</b> → <b>+</b>. Name it <b>${sc}</b>.</li>
     <li>Add <b>Find Health Samples</b>. Type: <b>Steps</b>. Add filter <b>Start Date is Today</b>.</li>
     <li>Add <b>Calculate Statistics</b> → <b>Sum</b> of Health Samples.</li>
@@ -1255,6 +1255,7 @@ function openSteps(){const T=targets(),hs=(S.health||{})[TODAY]||{},sc=esc(S.set
     <li>Add <b>Copy to Clipboard</b>.</li>
     <li>Run it once and tap <b>Allow</b> when it asks for Health access.</li></ol>
     <p class="sm" style="margin:0 0 12px">Then: tap <b>Sync from Apple Health</b>, come back to Lift Plan, tap <b>Paste</b>. ${S.settings.hWeight?"Your weight from Health also updates your calorie and protein targets.":""}</p>
+    <button class="cta" data-act="hrun2">I made it, run it now</button>
     <label class="row"><span>Shortcut name</span><input data-s="hShortcut" value="${sc}"></label><label class="row"><span>Use Health weight</span><input type="checkbox" class="tog" data-s="hWeight" ${S.settings.hWeight?"checked":""}></label></details>`)}
 
 /* ---------- Spotify (Web API, PKCE; each person uses their own Client ID) ---------- */
@@ -1341,7 +1342,7 @@ function spAfterRest(){if(SP.auto&&spOn()&&S.settings.spResume&&$("#wo").classLi
 setInterval(()=>{if(spOn()&&!document.hidden&&($("#wo").classList.contains("show")||$("#npWrap")))spRefresh()},5000);
 
 /* ---------- update checker ---------- */
-const APP_V="2026.11.29-14";let NEWV=null;
+const APP_V="2026.11.29-15";let NEWV=null;
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
@@ -1566,6 +1567,7 @@ document.addEventListener("click",async ev=>{
    case"reset":askReset();break;
    case"steps":openSteps();break;
    case"hrun":runHealth();break;
+   case"hrun2":runHealth(true);break;
    case"hpaste":$("#toast").classList.remove("show");pasteHealth();break;
    case"hmanual":{const v=parseInt(String(($("#stepIn")||{}).value||"").replace(/\D/g,""));if(v>=0&&v<200000){applyHealth({steps:v,lb:null,act:null},"manual");closeSheet()}break}
    case"addfriend":openAddFriend();break;
