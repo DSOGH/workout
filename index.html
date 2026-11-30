@@ -275,6 +275,10 @@ body.nofood nav div{grid-template-columns:repeat(3,1fr)}body.nofood nav a[data-v
 .upnow.them .k{color:var(--cyn)}
 .cmp{width:100%;border-collapse:collapse;font-size:15px}.cmp td,.cmp th{padding:10px 4px;border-bottom:.5px solid var(--line);text-align:center}.cmp td:first-child,.cmp th:first-child{text-align:left;color:var(--mute);font-weight:500}.cmp th{font-size:13px}.cmp .win{color:var(--acc);font-weight:700}
 .code{font:600 13px ui-monospace,monospace;word-break:break-all;background:var(--card2);border-radius:12px;padding:10px;user-select:all;margin-top:8px}
+.orow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 0;border-bottom:.5px solid var(--line)}
+.ock{width:26px;height:26px;border-radius:50%;border:2px solid var(--mute);background:none;color:#000;font-weight:800;padding:0;margin-top:2px}.ock.on{border-color:var(--acc);background:var(--acc)}
+.ot b{display:block;font-size:16px}.ot small{display:block;font-size:13px;color:var(--mute);margin-top:2px}.olink{background:none;border:0;color:var(--acc);font-weight:600;font-size:14px;padding:4px 0 0}
+.oq{display:flex;align-items:center;gap:8px}.oq button{width:32px;height:32px;border-radius:50%;border:0;background:var(--card2);color:var(--ink);font-size:18px;padding:0}.oq b{min-width:22px;text-align:center;font:700 17px var(--rnd)}
 .duoonly{display:none}
 @media (min-width:700px){
  .wrap{max-width:1120px;padding-left:24px;padding-right:24px}
@@ -398,6 +402,7 @@ body:has(#wo.show) #updToast{top:calc(env(safe-area-inset-top) + 64px)}
 <input type="file" id="photoIn" accept="image/*" class="hide">
 <input type="file" id="bkIn" accept="application/json,.json" class="hide">
 <input type="file" id="labelIn" accept="image/*" class="hide">
+<input type="file" id="orderIn" accept="image/*" multiple class="hide">
 
 <script>
 {
@@ -1037,7 +1042,8 @@ function renderFood(){
   if(QA.length)h+=`<div class="sech"><span>Quick add</span><span>1 tap</span></div><div class="qrow">${QA.map((it,i)=>`<button class="qa" data-act="quickadd" data-i="${i}"><b>${esc(it.n)}</b><small><span>${Math.round(it.cal)} cal</span>${gpill(it)||'<i>+</i>'}</small></button>`).join("")}</div>`;
   const yd=foodDay(add(FD,-1));
   h+=`<div class="list"><button class="li ii" data-act="addfood"><span class="ic" style="background:${GRN}"><svg viewBox="0 0 24 24" style="stroke:#000"><path d="M12 5v14M5 12h14"/></svg></span><span class="lt"><b>Add Food</b><small>${FOODS.length} restaurants, your foods, search</small></span><span class="chev">›</span></button>
-   <button class="li ii" data-act="scan"><span class="ic" style="background:#5E5CE6">${ICO.cam}</span><span class="lt"><b>Scan Nutrition Label</b></span><span class="chev">›</span></button>
+   <button class="li ii" data-act="scan"><span class="ic" style="background:#5E5CE6">${ICO.cam}</span><span class="lt"><b>Scan Barcode or Label</b></span><span class="chev">›</span></button>
+   <button class="li ii" data-act="order"><span class="ic" style="background:#FF375F"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span class="lt"><b>Import Order Screenshot</b><small>Cart or receipt from DQ, McDonald's, any app</small></span><span class="chev">›</span></button>
    ${yd.length?`<button class="li ii" data-act="copyyday"><span class="ic" style="background:${ORG}"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></span><span class="lt"><b>Copy ${FD===TODAY?"Yesterday":"Previous Day"}</b><small>${yd.length} item${yd.length>1?"s":""} · ${Math.round(sumFood(yd).cal).toLocaleString()} cal</small></span><span class="chev">›</span></button>`:""}
    <button class="li ii" data-act="manual"><span class="ic" style="background:#636366">${ICO.pen}</span><span class="lt"><b>Enter Manually</b></span><span class="chev">›</span></button></div>`;
   h+=`<div class="list"><button class="li ii" data-act="xdetail"><span class="ic" style="background:#8E8E93"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg></span><span class="lt"><b>Nutrition Details</b><small>Sodium, cholesterol, sugar, fiber</small></span><span class="chev">›</span></button></div>`;
@@ -1197,6 +1203,85 @@ function labelNext(){
   if(!it.pcs)it.unit="";openQty(it);
 }
 $("#labelIn").addEventListener("change",ev=>{const f=ev.target.files[0];ev.target.value="";if(f)readLabel(f)});
+$("#orderIn").addEventListener("change",ev=>{const fs=[...ev.target.files];ev.target.value="";if(fs.length)readOrder(fs)});
+/* ---------- order screenshot import ---------- */
+let ORD=null;
+const ORD_SKIP=/^(required choices|optional|choose\b|select\b|update item|add to|add item|read more|see more|checkout|check out|sub-?total|tax|total|order (summary|details)|your (bag|cart|order)|my (bag|cart|order)|edit|delivery|pick ?up|tip|fees?|service|rewards?|points?|apply|promo|place order|continue|customize|make it a|qty|quantity|cal(ories)?\b|items?\b|nutrition|allergen|price|recommended|you might|popular|deals?|menu|home|scan|offers?|account|order now|start order|back|done|cancel|close|save)/i;
+const ORD_MOD=/^(no|remove|without|light|easy|extra|sub|substitute|hold|on the side|plain|add on|well done|cut in half|special instructions)\b/i;
+function ordText(s){return String(s||"").replace(/[®™©•·|]/g," ").replace(/\s+/g," ").trim()}
+function orderComponents(text){
+  const lines=String(text).split(/\n/).map(ordText),comps=[];let carry="";
+  for(const l of lines){const w=l.split(" ").filter(Boolean).length;
+    const junk=!l||!/[a-z]{3}/i.test(l)||w>9||ORD_SKIP.test(l)||/^\$?\d+[.,]\d{2}\b/.test(l)||/^\d{1,2}:\d{2}\b/.test(l)||/\b(allows you|your favorites|low price|bundle|we'll|made with)\b/i.test(l);
+    if(junk){if(carry){comps.push(carry);carry=""}continue}
+    const parts=l.replace(/\$\s?\d+[.,]\d{2}/g," ").replace(/\b\d{2,4}\s*cal\b/gi," ").split(/,|;| \+ /).map(x=>x.trim()).filter(Boolean);
+    parts.forEach((p,i)=>{if(i===0&&carry){if(!ordMatch(carry)&&carry.split(" ").length<=2&&!/^[A-Z]{2,}/.test(p)){p=carry+" "+p}else comps.push(carry);carry=""}if(i===parts.length-1)carry=p;else comps.push(p)});
+  }
+  if(carry)comps.push(carry);
+  return comps.filter(c=>!ORD_MOD.test(c)&&/[a-z]{3}/i.test(c));
+}
+function ordMatch(q,cid){
+  let qty=1;q=q.replace(/^\s*(\d+)\s*[x×]\s*/i,(m,n)=>{qty=+n;return""}).replace(/\s*[x×]\s*(\d+)\s*$/i,(m,n)=>{qty=+n;return""}).replace(/^\((\d+)\)\s*/,(m,n)=>{qty=+n;return""});
+  let toks=nrm(q).split(" ").filter(Boolean).flatMap(t=>(SYN[t]||t).split(" ")).map(stem);toks=[...new Set(toks)].filter(t=>!["and","with","the","a","of","pc.","housemade","original"].includes(t)||toks.length<=2);
+  if(!toks.length)return null;
+  const pool=[...S.myFoods.map(m=>({it:{...m,src:"My foods"},nw:words(m.n),cw:[],cid:"my"})),...foodIndex().map(x=>({...x,cid:FOODS.find(c=>c.n===x.it.src)?.id}))].filter(x=>!cid||x.cid===cid||x.cid==="my");
+  let best=null;
+  const SZ=/^(small|medium|large|regular|mini|kid|single|double|triple|sm|med|lg)$/,core=toks.filter(t=>!/^\d/.test(t)&&!SZ.test(t)).length;
+  for(const x of pool){let sc=0,hit=0,strong=0;for(const t of toks){const v=Math.max(tokScore(t,x.nw),cid?0:tokScore(t,x.cw)*.5);if(v>0)hit++;if(v>=2.2&&!/^\d/.test(t)&&!SZ.test(t))strong++;sc+=v}
+    const r=hit/toks.length;if(r<.6||!strong||strong<Math.ceil(core/2))continue;sc=sc/toks.length+r*2-(x.nw.length-hit)*.15;if(!best||sc>best.sc)best={it:x.it,sc,r,cid:x.cid}}
+  if(!best)return null;
+  const pm=q.match(/(\d+)\s*(pc|pcs|piece|pieces|ct|count)\b/i);let qq=qty;
+  if(pm&&best.it.pcs&&!new RegExp("\\b"+pm[1]+"\\s*(pc|ct|piece)","i").test(best.it.n))qq=qty*(+pm[1])/best.it.pcs;
+  return{...best,q:qq};
+}
+function parseOrder(text){
+  const comps=orderComponents(text),votes={};
+  for(const c of comps){const m=ordMatch(c);if(m&&m.cid&&m.cid!=="my")votes[m.cid]=(votes[m.cid]||0)+m.sc}
+  const low=String(text).toLowerCase();for(const ch of FOODS){const al=(ALIAS[ch.id]||"")+" "+ch.n.toLowerCase();if(al.split(" ").filter(w=>w.length>=4).some(w=>low.includes(w)))votes[ch.id]=(votes[ch.id]||0)+1.5;if(/\bdq\b/i.test(text)&&ch.id==="dq")votes.dq=(votes.dq||0)+2}
+  const cid=Object.entries(votes).sort((a,b)=>b[1]-a[1])[0]?.[0]||null;
+  const items=[],miss=[];
+  for(const c of comps){const m=(cid&&ordMatch(c,cid))||ordMatch(c);if(m)items.push({line:c,it:m.it,q:Math.round(m.q*100)/100,on:true});else if(c.split(" ").length>=1)miss.push(c)}
+  const cals=[...String(text).matchAll(/(\d{2,4}(?:,\d{3})?)\s*cal\b/gi)].map(m=>+m[1].replace(",",""));
+  return{items,miss:[...new Set(miss)].slice(0,8),total:cals.length?Math.max(...cals):null,chain:cid?FOODS.find(c=>c.id===cid).n:null,meal:FD===TODAY?autoMeal():"Lunch",edit:-1,eq:""};
+}
+async function readOrder(files){
+  openSheet(`<h2>Reading your order…</h2><p class="mute sm" id="ordStat" style="margin:8px 0 0">Looking at ${files.length>1?files.length+" screenshots":"the screenshot"}.</p>`);
+  const st=t=>{const e=$("#ordStat");if(e)e.textContent=t};
+  try{
+    if(window.claude&&claude.use){const sm=await claude.use("sample");if(sm){const lim=await sm.limits().catch(()=>null);if(lim&&lim.images){
+      const imgs=[];for(const f of files)imgs.push(await shrink(f,1800));
+      const v=await sm.json("These are screenshots of a food order, cart or receipt. List every food and drink item the person is getting. Reply with JSON only: {\"restaurant\":string|null,\"totalCalories\":number|null,\"items\":[{\"name\":string (menu item name with size/piece count, e.g. \"2 pc Chicken Strips\", \"Original Cheeseburger (Single)\", \"Large Fries\"),\"qty\":number}]}. Include sauces and sides as separate items. Leave out modifiers like 'remove mustard'.",{images:imgs,modelTier:"quick"});
+      if(v&&Array.isArray(v.items)){const txt=(v.restaurant?v.restaurant+"\n":"")+v.items.map(x=>(x.qty>1?x.qty+" x ":"")+String(x.name||"")).join("\n")+(v.totalCalories?`\n${v.totalCalories} cal`:"");ORD=parseOrder(txt);return renderOrder()}}}}
+  }catch(e){}
+  try{st("Reading the text… (first time downloads the reader, about 10 sec)");
+    await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js","Tesseract");
+    const W=await window.Tesseract.createWorker("eng");let txt="";
+    for(let i=0;i<files.length;i++){st(`Reading screenshot ${i+1} of ${files.length}…`);txt+="\n"+(await W.recognize(await shrink(files[i],2200))).data.text}
+    await W.terminate();ORD=parseOrder(txt);renderOrder();
+  }catch(e){openSheet(`<h2>Couldn't read that</h2><p class="mute">Try a clearer screenshot, or add the foods with search.</p><button class="cta" data-act="addfood">Search foods</button>`)}
+}
+function renderOrder(){const o=ORD;if(!o)return;const on=o.items.filter(x=>x.on&&x.it),sum=on.reduce((a,x)=>a+x.it.cal*x.q,0),pro=on.reduce((a,x)=>a+x.it.p*x.q,0);
+  const row=(x,i)=>o.edit===i?`<div class="card" style="padding:10px 12px;margin:0 0 8px"><input id="ordQ" value="${esc(o.eq)}" placeholder="Search for the right item" style="width:100%" autocomplete="off"><div id="ordRes">${ordResults()}</div><button class="ghost" data-act="ordcancel" style="margin:4px 0 0">Cancel</button></div>`
+    :`<div class="orow" style="${x.on?"":"opacity:.45"}"><button class="ock ${x.on?"on":""}" data-act="ordtog" data-i="${i}" aria-label="Include">${x.on?"✓":""}</button>
+      <div class="ot"><b>${esc(x.it.n)}</b><small>${esc(x.it.src)} · ${Math.round(x.it.cal*x.q)} cal · ${Math.round(x.it.p*x.q)}g protein</small>${x.line?`<small class="mute">Read as “${esc(x.line.slice(0,44))}”</small>`:""}<button data-act="ordchange" data-i="${i}" class="olink">Change</button></div>
+      <div class="oq"><button data-act="ordq-" data-i="${i}" aria-label="Less">−</button><b>${fmtQ(x.q)}</b><button data-act="ordq+" data-i="${i}" aria-label="More">+</button></div></div>`;
+  openSheet(`<span class="sm mute" style="font-weight:600">${o.chain?esc(o.chain)+" order":"Your order"}</span><h2 style="margin-top:4px">${on.length} item${on.length===1?"":"s"} found</h2>
+   ${o.items.length?"":`<p class="mute">Couldn't match anything automatically. Add the items below.</p>`}
+   <div style="margin-top:10px">${o.items.map(row).join("")}</div>
+   ${o.edit===-2?row(null,-2):`<button class="btn2" data-act="ordnew">+ Add another item</button>`}
+   ${o.miss.length?`<details class="how" style="margin-top:10px"><summary>Didn't recognize (${o.miss.length})</summary><div style="padding:0 0 10px">${o.miss.map((m,i)=>`<div class="row"><span class="sm">${esc(m)}</span><button class="sm" data-act="ordfind" data-m="${i}" style="background:none;border:0;color:var(--acc);font-weight:600">Find</button></div>`).join("")}</div></details>`:""}
+   <div class="tg" style="margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${Math.round(sum).toLocaleString()}</b><span>calories</span></div><div><b>${Math.round(pro)}g</b><span>protein</span></div></div>
+   ${o.total?`<p class="sm" style="margin:8px 2px 0;color:${Math.abs(o.total-sum)<=Math.max(25,o.total*.05)?GRN:ORG}">The screenshot says ${o.total.toLocaleString()} cal. ${Math.abs(o.total-sum)<=Math.max(25,o.total*.05)?"That matches.":`That's ${Math.round(Math.abs(o.total-sum))} cal ${o.total>sum?"more":"less"} than these items. Check sizes and sauces.`}</p>`:""}
+   <div class="seg">${MEALS.map(m=>`<button data-act="ordmeal" data-m="${m}" class="${o.meal===m?"on":""}">${m}</button>`).join("")}</div>
+   <button class="cta" data-act="ordsave" ${on.length?"":"disabled style='opacity:.5'"}>Add ${on.length} to ${o.meal}</button><button class="ghost" data-act="sheetclose">Cancel</button>`);
+  if(o.edit!==-1)setTimeout(()=>{const f=$("#ordQ");if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}},50)}
+function ordResults(){const q=ORD.eq.trim();if(!q)return`<p class="sm mute" style="margin:8px 0 0">Type the item name.</p>`;const cid=ORD.chain?FOODS.find(c=>c.n===ORD.chain).id:null;
+  let r=searchFoods(q);if(cid)r=[...r.filter(x=>x.src===ORD.chain),...r.filter(x=>x.src!==ORD.chain)];ORD.res=r.slice(0,6);
+  return ORD.res.map((it,j)=>`<button class="frow" data-act="ordpick" data-j="${j}"><div><b>${esc(it.n)}</b><span>${esc(it.src)}</span></div><span class="rt"><span class="kc">${Math.round(it.cal)}</span></span></button>`).join("")||`<p class="sm mute">No matches.</p>`}
+document.addEventListener("input",ev=>{if(ev.target.id==="ordQ"&&ORD){ORD.eq=ev.target.value;const r=$("#ordRes");if(r)r.innerHTML=ordResults()}});
+function saveOrder(){const o=ORD;if(!S.food[FD])S.food[FD]=[];let n=0;
+  for(const x of o.items)if(x.on&&x.it&&x.q>0){const it=x.it;S.food[FD].push({n:it.n,src:it.src,cal:+it.cal||0,p:+it.p||0,c:+it.c||0,f:+it.f||0,...pickX(it),pcs:it.pcs||0,unit:it.unit||"",spc:it.spc||0,sg:it.sg||0,sv:it.sv||"",q:x.q,qv:x.q,mode:"serv",meal:o.meal,t:Date.now()+n});n++}
+  save(FD);USE=null;closeSheet();render();toast(`Added ${n} item${n===1?"":"s"} to ${o.meal}.`);ORD=null}
 document.addEventListener("change",ev=>{if(ev.target.id==="pxSel"){PX=ev.target.value;renderHistory()}});
 document.addEventListener("input",ev=>{if(ev.target.id==="fq"){FQ=ev.target.value;renderFoodList()}});
 
@@ -1474,7 +1559,7 @@ function spAfterRest(){if(SP.auto&&spOn()&&S.settings.spResume&&$("#wo").classLi
 setInterval(()=>{if(spOn()&&!document.hidden&&($("#wo").classList.contains("show")||$("#npWrap")))spRefresh()},5000);
 
 /* ---------- update checker ---------- */
-const APP_V="2026.11.29-20";let NEWV=null;
+const APP_V="2026.11.30-1";let NEWV=null;
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
@@ -1789,6 +1874,17 @@ document.addEventListener("click",async ev=>{
    case"manual":openScan(true);break;
    case"snap":$("#labelIn").click();break;
    case"smode":SCANMODE=b.dataset.m;renderScanBtns();break;
+   case"order":$("#orderIn").click();break;
+   case"ordtog":{const x=ORD.items[+b.dataset.i];x.on=!x.on;renderOrder();break}
+   case"ordq-":{const x=ORD.items[+b.dataset.i];x.q=Math.max(.5,Math.round((x.q-(x.q>1?1:.5))*100)/100);renderOrder();break}
+   case"ordq+":{const x=ORD.items[+b.dataset.i];x.q=Math.round((x.q+(x.q>=1?1:.5))*100)/100;renderOrder();break}
+   case"ordchange":ORD.edit=+b.dataset.i;ORD.eq=ORD.items[ORD.edit].line||"";renderOrder();break;
+   case"ordnew":ORD.edit=-2;ORD.eq="";renderOrder();break;
+   case"ordfind":{const m=ORD.miss.splice(+b.dataset.m,1)[0];ORD.edit=-2;ORD.eq=m;renderOrder();break}
+   case"ordcancel":ORD.edit=-1;renderOrder();break;
+   case"ordpick":{const it=ORD.res[+b.dataset.j];if(ORD.edit>=0){ORD.items[ORD.edit].it=it;ORD.items[ORD.edit].on=true;ORD.items[ORD.edit].q=1}else ORD.items.push({line:ORD.eq,it,q:1,on:true});ORD.edit=-1;renderOrder();break}
+   case"ordmeal":ORD.meal=b.dataset.m;renderOrder();break;
+   case"ordsave":saveOrder();break;
    case"bclook":lookupBarcode(($("#bcIn")||{}).value);break;
    case"lfnext":labelNext();break;
    case"fdprev":FD=add(FD,-1);render();break;
