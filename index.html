@@ -275,6 +275,24 @@ body.nofood nav div{grid-template-columns:repeat(3,1fr)}body.nofood nav a[data-v
 .upnow.them .k{color:var(--cyn)}
 .cmp{width:100%;border-collapse:collapse;font-size:15px}.cmp td,.cmp th{padding:10px 4px;border-bottom:.5px solid var(--line);text-align:center}.cmp td:first-child,.cmp th:first-child{text-align:left;color:var(--mute);font-weight:500}.cmp th{font-size:13px}.cmp .win{color:var(--acc);font-weight:700}
 .code{font:600 13px ui-monospace,monospace;word-break:break-all;background:var(--card2);border-radius:12px;padding:10px;user-select:all;margin-top:8px}
+.duoonly{display:none}
+@media (min-width:700px){
+ .wrap{max-width:1120px;padding-left:24px;padding-right:24px}
+ #v-today,#v-food,#v-history,#v-profile{column-count:2;column-gap:22px}
+ #v-today>*,#v-food>*,#v-history>*,#v-profile>*{break-inside:avoid}
+ .top,.sech{break-after:avoid}#v-today>.top,#v-food>.top,#v-history>.top,#v-profile>.top{column-span:all}
+ #v-food>.qrow,#v-history>.frow2{break-inside:avoid}
+ nav div{max-width:560px;margin:auto}
+ #wo.show{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);grid-template-rows:auto auto minmax(0,1fr)}
+ #wo>.wo-h,#wo>.segs{grid-column:1/-1}
+ #wo>#woBody{grid-column:1;grid-row:3;max-width:none;padding:0 22px 22px}
+ #wo>#dock{grid-column:2;grid-row:3;overflow:auto;border-top:0;border-left:.5px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;padding-top:16px}
+ #wo>#dock .dock-in{width:100%}
+ #wo .duoonly{display:block}#woBody>.live{display:none}
+ #wo .media{max-height:42vh}
+ .sheet>div{max-width:720px;border-radius:26px;margin:auto;max-height:86vh}
+ .sheet{align-items:center}
+}
 body:has(#wo.show) #updToast{top:calc(env(safe-area-inset-top) + 64px)}
 .spbar{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;padding:8px 6px 12px 8px;margin:0 0 10px;border-radius:16px;background:#1c1c1e;min-height:62px;isolation:isolate}
 .spbar .bg{position:absolute;inset:-30px;z-index:-1;background-size:cover;background-position:center;filter:blur(28px) saturate(1.6) brightness(.55);transform:scale(1.2);transition:background-image .4s}
@@ -352,6 +370,7 @@ body:has(#wo.show) #updToast{top:calc(env(safe-area-inset-top) + 64px)}
  <div class="wo-b" id="woBody"></div>
  <div class="pauseov" id="pauseOv"><div class="eyebrow" style="color:var(--org)">Paused</div><h2 style="font-size:30px;margin:6px 0 4px">Workout paused</h2><p class="mute" id="pauseTxt" style="margin:0 0 22px">The clock and rest timer are stopped. Your sets are saved.</p><button class="cta" data-act="resume">Resume workout</button><button class="ghost" data-act="pauseleave">Leave and come back later</button><button class="ghost" data-act="reset" style="color:#FF453A">Started by accident? Reset today</button></div>
  <div class="dock" id="dock"><div class="dock-in">
+  <div id="liveDock" class="duoonly"></div>
   <div id="spBar" class="spbar hide" aria-label="Spotify"></div>
   <div class="logui">
    <div class="steps">
@@ -442,7 +461,7 @@ const P=k=>{const[a,b,c]=k.split("-").map(Number);return new Date(a,b-1,c)};
 const add=(k,n)=>{const d=P(k);d.setDate(d.getDate()+n);return K(d)};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let TODAY=K(new Date());
-const DEF={days:[1,2,3,5,6],start:"17:30",age:20,ft:5,inch:10,lb:170,sex:"m",goal:"lean",adj:null,act:1.55,protF:1,gym:"Planet Fitness",city:"",pf:true,cardio:true,threshold:2,sound:true,voice:true,wake:true,restScale:1,shortcut:"Rest Timer",trackFood:true,spPause:true,spResume:true,hShortcut:"Lift Plan Health",hWeight:true};
+const DEF={days:[1,2,3,5,6],start:"17:30",age:20,ft:5,inch:10,lb:170,sex:"m",goal:"lean",adj:null,act:1.55,protF:1,gym:"Planet Fitness",city:"",pf:true,cardio:true,threshold:2,sound:true,voice:true,wake:true,restScale:1,shortcut:"Rest Timer",trackFood:true,spPause:true,spResume:true,autoFollow:true,hShortcut:"Lift Plan Health",hWeight:true};
 let S={settings:{...DEF},days:{},moves:{},processed:{},notes:[],startK:TODAY,best:0};
 let PH={};
 try{const raw=localStorage.getItem("liftplan");if(raw){const o=JSON.parse(raw);S={...S,...o,settings:{...DEF,...(o.settings||{})}}}}catch(e){}
@@ -519,6 +538,21 @@ function processMisses(){
     save();
   }
 }
+/* Planet Fitness Elk River hours (minutes from midnight, by weekday 0=Sun) */
+const PFH={0:[[360,1200]],1:[[300,1440]],2:[[0,1440]],3:[[0,1440]],4:[[0,1440]],5:[[0,1260]],6:[[360,1200]]};
+const PF_ADDR="19250 Freeport St, Elk River, MN 55330",PF_TEL="+17632741296";
+const isPFER=()=>S.settings.pf&&/elk\s*river/i.test(S.settings.city||"");
+const openAt=t=>{const d=new Date(t),m=d.getHours()*60+d.getMinutes();return PFH[d.getDay()].some(([a,b])=>m>=a&&m<b)};
+const hm=m=>fmtT(m).replace(":00","");
+function gymNow(){const now=Date.now(),o=openAt(now);let t=now;for(let i=0;i<7*96;i++){t+=15*60e3;if(openAt(t)!==o)break}
+  const d=new Date(t),m=d.getHours()*60+d.getMinutes(),same=new Date(now).toDateString()===d.toDateString(),tm=new Date(now+864e5).toDateString()===d.toDateString();
+  const when=(same?"":tm?"tomorrow ":WD[d.getDay()].slice(0,3)+" ")+hm(m);
+  if(o)return{open:true,txt:t-now>36*3600e3?"Open 24 hours":`Open · closes ${when}`};return{open:false,txt:`Closed · opens ${when}`}}
+function hoursWarn(k,sid){if(!isPFER()||!sid)return"";const [h0,m0]=S.settings.start.split(":").map(Number),d=P(k);d.setHours(h0,m0,0,0);const st=d.getTime(),en=st+sessMins(sid)*60e3;
+  if(!openAt(st))return`The gym is closed at ${fmtT(h0*60+m0)} on ${WD[d.getDay()]}s. Change your start time in You.`;
+  if(!openAt(en-60e3)){let t=st;while(openAt(t))t+=5*60e3;const c=new Date(t);return`The gym closes at ${hm(c.getHours()*60+c.getMinutes())} on ${WD[d.getDay()]}s, before you'd finish. Start by ${fmtT(Math.max(0,c.getHours()*60+c.getMinutes()-sessMins(sid)))}.`}return""}
+function hoursList(){const nowD=new Date().getDay(),f=r=>r[0][0]===0&&r[0][1]===1440?"Open 24 hours":`${r[0][0]===0?"Midnight":hm(r[0][0])} – ${r[0][1]===1440?"Midnight":hm(r[0][1])}`;
+  return[1,2,3,4,5,6,0].map(d=>`<div class="row" style="${d===nowD?"font-weight:700;color:var(--acc)":""}"><span>${WD[d]}</span><span>${d===1?"Opens 5 AM, then 24 hours":d===5?"Closes 9 PM":f(PFH[d])}</span></div>`).join("")}
 function nextSessionText(){for(let i=1;i<8;i++){const k=add(TODAY,i),s=sessionFor(k);if(s)return SESS[s].name+(i===1?" tomorrow":" on "+dname(k))}return"—"}
 function skipToday(reason,txt){
   const sid=sessionFor(TODAY);
@@ -623,8 +657,9 @@ function renderToday(){
     const S2=SESS[sid],prim=new Set(),sec=new Set();S2.ex.forEach(id=>{EX[id].p.forEach(m=>prim.add(m));EX[id].s.forEach(m=>sec.add(m))});
     const [hh,mm]=S.settings.start.split(":").map(Number);
     h+=`<div class="wtile"><div class="k">Today · ${S2.short}</div><div class="hero-g"><div><h2>${esc(S2.name)}</h2><p class="mute" style="margin:6px 0 0">${esc(S2.target)}</p>
-      <div class="facts"><div><b>${S2.ex.length}</b><span>exercises</span></div><div><b>${sessMins(sid)}</b><span>min</span></div><div><b>${fmtT(hh*60+mm).replace(" ","")}</b><span>start</span></div></div></div>
+      <div class="facts"><div><b>${S2.ex.length}</b><span>exercises</span></div><div><b>${sessMins(sid)}</b><span>min</span></div><div><b>${fmtT(hh*60+mm).replace(" ","")}</b><span>start</span></div></div>${isPFER()?(()=>{const g=gymNow();return`<p class="sm" style="margin:10px 0 0;font-weight:600;color:${g.open?GRN:ORG}">Planet Fitness · ${g.txt}</p>`})():""}</div>
       <div class="body">${bodyMap([...prim],[...sec])}</div></div>
+      ${st!=="done"&&hoursWarn(TODAY,sid)?`<div class="banner" style="margin:12px 0 0">${esc(hoursWarn(TODAY,sid))}</div>`:""}
       <button class="cta" data-act="start">${st==="done"?"Completed · Review":d&&d.pausedAt?`Paused · Resume ${dn}/${tot}`:dn?`Resume · ${dn}/${tot} sets`:"Start Workout"}</button>
       ${st==="done"?"":`<button class="ghost" data-act="skip">Can't make it today?</button>`}</div>`;
     h+=`<div class="sech"><span>Exercises</span><span>${dn}/${tot} sets</span></div><div class="list">${S2.ex.map((id,i)=>{const e=EX[id],sg=suggest(id),done=((d&&d.sets[id])||[]).filter(x=>x&&x.done).length;
@@ -673,6 +708,7 @@ function renderWO(){
   const sid=sessionFor(TODAY),list=SESS[sid].ex,id=list[W.i],e=EX[id],d=S.days[TODAY],a=d.sets[id]||[],cj=curSet(id),sg=suggest(id),L=lastLog(id);
   $("#woCount").textContent=`${W.i+1} of ${list.length}`;
   $("#woSegs").innerHTML=list.map((x,i)=>`<i class="${i===W.i?"cur":curSet(x)<0?"on":""}"></i>`).join("");
+  {const ld=$("#liveDock");if(ld)ld.innerHTML=liveCard()}
   $("#woBody").innerHTML=`${liveCard()}<div class="media"><span class="where">${esc(e.z)}</span>${media(id)}<button class="add" data-act="photo" data-id="${id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${PH[id]?"Retake":"Add your photo"}</button></div>
    <h2 style="margin-top:16px;font-size:26px">${esc(e.n)}</h2><p class="mute sm" style="margin:4px 0 0">${esc(e.m)} · ${e.sets} sets × ${e.lo}–${e.hi} ${e.unit==="sec"?"sec":"reps"} · ${restOf(e)}s rest</p>
    <div class="chips">${e.p.map(x=>`<span class="chip p">${x}</span>`).join("")}${e.s.map(x=>`<span class="chip">${x}</span>`).join("")}</div>
@@ -695,14 +731,14 @@ function logSet(){
   const pb=prevBest(id),todayBest=Math.max(0,...(d.sets[id]||[]).filter(x=>x&&x.done).map(x=>+x.w||0));
   const a=d.sets[id]||(d.sets[id]=[]);a[cj]={w:e.noW?0:W.w,r:W.r,done:true};if(W.r<e.lo)a[cj].miss=true;save(TODAY);
   spAfterSet();sendState();
-  if(!e.noW&&!e.assist&&pb!=null&&W.w>pb&&W.w>todayBest){toast(`New PR · ${esc(e.n)} · ${W.w} lb`,"pr");beep(1046,.12);beep(1318,.12,.14);beep(1568,.25,.28)}
+  if(!e.noW&&!e.assist&&pb!=null&&W.w>pb&&W.w>todayBest){LASTPR={id,w:W.w,r:W.r,t:Date.now()};toast(`New PR · ${esc(e.n)} · ${W.w} lb`,"pr");beep(1046,.12);beep(1318,.12,.14);beep(1568,.25,.28)}
   const more=curSet(id)>=0,nx=list[W.i+1];
   startTimer(restOf(e),more?`${e.n} · set ${cj+2}`:nx?`Next: ${EX[nx].n}`:"Last set done — finish up");
   if(!more&&nx){W.i++;primeVals()}
   renderWO();
   if(W.r<e.lo&&more&&!e.noW){const dw=Math.max(0,Math.round(W.w*.9/(e.inc||5))*(e.inc||5));if(dw<W.w){MISSW=dw;setTimeout(()=>toast(`Missed reps logged. Drop to ${dw} lb for the next set?`,"",`<button data-act="dropw">Drop</button>`),400)}}
 }
-let MISSW=0;
+let MISSW=0,LASTPR=null;
 function openMiss(){const sid=sessionFor(TODAY),id=SESS[sid].ex[W.i],e=EX[id],cj=curSet(id);if(cj<0)return;
   openSheet(`<h2>Missed reps</h2><p class="mute sm" style="margin:6px 0 0">How many ${e.unit==="sec"?"seconds":"reps"} did you get on set ${cj+1}${e.noW?"":` at ${W.w} lb`}? Missing happens. It gets logged so next time's weight is right.</p>
    <div class="repgrid">${Array.from({length:e.unit==="sec"?Math.ceil(e.lo/5):e.lo},(_,i)=>e.unit==="sec"?i*5:i).map(n=>`<button data-act="misspick" data-n="${n}">${n}</button>`).join("")}</div>
@@ -741,6 +777,8 @@ function summary(){
    <div style="display:flex;justify-content:center;margin:18px 0 8px">${ring3([{p:sets/tot,c:CYN}],140,20,0)}</div></div>
    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px"><div class="tile"><span style="color:${GRN}">Time</span><b>${mins}<small> min</small></b></div><div class="tile"><span style="color:${CYN}">Sets</span><b>${sets}<small>/${tot}</small></b></div><div class="tile"><span style="color:${RED}">Volume</span><b>${Math.round(vol).toLocaleString()}<small> lb</small></b></div><div class="tile"><span style="color:${ORG}">Streak</span><b>${streak()}</b></div></div>
    ${prs.length?`<div class="sech" style="padding:10px 4px 6px"><span>New personal records</span></div><div class="list">${prs.map(([n,b,p])=>`<div class="li"><span class="lt"><b>${esc(n)}</b><small>was ${p} lb</small></span><span class="rt"><b class="rnd" style="color:${ORG};font-size:20px">${b} lb</b></span></div>`).join("")}</div>`:""}
+   ${(()=>{const L=liveOk();if(!L||!L.ps)return"";const ps=L.ps,ts=Object.values(ps.d||{}).flat(),tv=ts.reduce((a,s)=>a+(+s[0]||0)*(+s[1]||0),0),n=esc(L.with.n);
+     return`<div class="sech" style="padding:10px 4px 6px"><span>You vs ${n}</span></div><div class="card" style="padding:6px 12px"><table class="cmp"><tr><th></th><th>You</th><th>${n}</th></tr><tr><td>Sets</td><td${sets>ts.length?" class='win'":""}>${sets}</td><td${ts.length>sets?" class='win'":""}>${ts.length}</td></tr><tr><td>Volume</td><td${vol>tv?" class='win'":""}>${Math.round(vol).toLocaleString()} lb</td><td${tv>vol?" class='win'":""}>${Math.round(tv).toLocaleString()} lb</td></tr></table></div>`})()}
    <p class="mute sm" style="margin:6px 0 0">Eat a protein-heavy meal in the next couple of hours. Next up: ${esc(nextSessionText())}.</p>
    <button class="cta" data-act="sheetclose">Done</button>`);
   closeWO();
@@ -1216,7 +1254,7 @@ function onInbox(x,m){S.inLast=m.id;save();if(!x||x.i===me().id)return;
 const LIVE_MAX=6*3600e3;
 function liveOk(){if(S.live&&Date.now()-(S.live.at||0)>LIVE_MAX){S.live=null;save()}return S.live&&!S.live.ended?S.live:null}
 function myState(){const d=S.days[TODAY]||{},sid=sessionFor(TODAY),dd={},tg={};if(sid)for(const id of SESS[sid].ex){tg[id]=EX[id].sets;const a=((d.sets||{})[id]||[]).filter(x=>x&&x.done).map(x=>[+x.w||0,+x.r||0,x.miss?1:0]);if(a.length)dd[id]=a}
-  const cur=sid&&$("#wo").classList.contains("show")?SESS[sid].ex[W.i]:"";return{t:"st",i:me().id,n:myName()||"Friend",s:sid||"",x:cur,d:dd,tg,rest:Tm.go?0:Tm.end,fin:d.status==="done"?1:0,p:d.pausedAt?1:0,m:S.live&&S.live.mode,at:Date.now()}}
+  const cur=sid&&$("#wo").classList.contains("show")?SESS[sid].ex[W.i]:"";return{t:"st",i:me().id,n:myName()||"Friend",s:sid||"",x:cur,d:dd,tg,rest:Tm.go?0:Tm.end,fin:d.status==="done"?1:0,p:d.pausedAt?1:0,m:S.live&&S.live.mode,pr:LASTPR,at:Date.now()}}
 let stT=null,stLast=0;
 function sendState(){const L=liveOk();if(!L)return;clearTimeout(stT);const go=()=>{stLast=Date.now();pub(tSess(L.sid),L.sk,myState())};const wait=1200-(Date.now()-stLast);if(wait>0)stT=setTimeout(go,wait);else go()}
 function liveListen(){const L=liveOk();if(!L)return;listen(tSess(L.sid),L.sk,L.last||"3h",onSess)}
@@ -1228,9 +1266,11 @@ function turnInfo(){const L=liveOk();if(!L||!L.ps)return null;const sid=sessionF
   return{done:true}}
 function onSess(x,m){const L=liveOk();if(!L)return;L.last=m.id;if(x.i===me().id){save();return}
   const prevTurn=turnInfo();
-  if(x.t==="join"){L.ok=true;L.with.n=x.n||L.with.n;toast(`${esc(L.with.n)} joined. Let's go.`);beep(880,.1);beep(1320,.2,.12);sendState()}
+  if(x.t==="join"){L.ok=true;L.with.n=x.n||L.with.n;toast(`${esc(L.with.n)} joined. Let's go.`,"",!$("#wo").classList.contains("show")&&sessionFor(TODAY)?`<button data-act="liveopen">Start</button>`:"");beep(880,.1);beep(1320,.2,.12);sendState()}
   else if(x.t==="st"){const before=L.ps;L.ok=true;L.ps=x;L.with.n=x.n||L.with.n;
     if(L.mode==="together"&&x.s&&x.s!==sessionFor(TODAY)&&!countDone(S.days[TODAY])&&!L.host){adoptSession(x.s)}
+    if(x.pr&&x.pr.t>(L.prSeen||0)&&EX[x.pr.id]){L.prSeen=x.pr.t;if(before){toast(`${esc(L.with.n)} hit a PR · ${esc(EX[x.pr.id].n)} · ${x.pr.w} lb × ${x.pr.r}`,"pr");beep(1046,.12);beep(1568,.25,.14)}}
+    if(L.mode==="together"&&S.settings.autoFollow!==false&&$("#wo").classList.contains("show")){const t=turnInfo();if(t&&!t.done&&t.who==="me"){const ix=SESS[sessionFor(TODAY)].ex.indexOf(t.id);if(ix>=0&&ix!==W.i){W.i=ix;primeVals()}}}
     const was=before?Object.values(before.d||{}).flat().length:0,now=Object.values(x.d||{}).flat().length;
     if(now>was&&$("#wo").classList.contains("show")){const t=turnInfo();if(L.mode==="together"&&t&&t.who==="me"&&!t.done&&(!prevTurn||prevTurn.who!=="me")){say(`Your turn. ${EX[t.id].n}, set ${t.mine+1}.`);beep(988,.15)}
       else{const last=Object.entries(x.d).map(([id,a])=>[id,a[a.length-1]]).pop();}}}
@@ -1269,6 +1309,7 @@ function liveCard(){const L=liveOk();if(!L)return"";const n=esc(L.with.n),ps=L.p
 function openLiveMenu(){const L=liveOk();if(!L)return;openSheet(`<h2>Training with ${esc(L.with.n)}</h2><p class="mute sm" style="margin:6px 0 0">Switch anytime. Your sets are always saved to your own log.</p>
   <button class="opt ${L.mode==="together"?"on":""}" data-act="livemode" data-m="together" style="margin-top:14px"><span><b>Same workout, take turns</b><small>Shows who's up next. You rest while they lift.</small></span></button>
   <button class="opt ${L.mode==="own"?"on":""}" data-act="livemode" data-m="own"><span><b>Do our own thing</b><small>Each follows your own plan. See what they're on.</small></span></button>
+  ${L.mode==="together"?`<label class="row"><span>Auto-switch to the exercise when it's your turn</span><input type="checkbox" class="tog" data-s="autoFollow" ${S.settings.autoFollow!==false?"checked":""}></label>`:""}
   <button class="btn2" data-act="liveend" style="color:#FF453A">End session</button><button class="ghost" data-act="sheetclose">Close</button>`)}
 function openTrainWith(){if(!NET_OK){toast("Friends work in the home-screen app, not this preview.");return}
   const fs=S.friends||[];if(!fs.length){openAddFriend();return}
@@ -1433,7 +1474,7 @@ function spAfterRest(){if(SP.auto&&spOn()&&S.settings.spResume&&$("#wo").classLi
 setInterval(()=>{if(spOn()&&!document.hidden&&($("#wo").classList.contains("show")||$("#npWrap")))spRefresh()},5000);
 
 /* ---------- update checker ---------- */
-const APP_V="2026.11.29-19";let NEWV=null;
+const APP_V="2026.11.29-20";let NEWV=null;
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
@@ -1616,7 +1657,8 @@ function renderProfile(){
    <ol class="sm" style="padding-left:20px;margin:0"><li><b>Rest timer on the lock screen:</b> use the Watch timer button above. It starts a real iPhone timer, which counts down on your lock screen and Dynamic Island.</li>
    <li style="margin-top:6px"><b>One-tap button:</b> in Shortcuts, make a shortcut with <b>Open URLs</b> → <span style="word-break:break-all">${esc(SHARE_URL)}</span>, name it Lift Plan. Then long-press your lock screen → Customize → Lock Screen → tap the flashlight or camera button → pick <b>Shortcut</b> → Lift Plan (iOS 18+). On older iOS, add a Shortcuts widget to your Home Screen.</li></ol></div>
   <div class="sec">YOUR GYM</div><div class="list"><label class="li"><span class="lt"><b>Gym</b></span><input data-s="gym" value="${esc(s.gym)}" style="background:transparent;text-align:right;color:var(--mute);max-width:55%;padding:0"></label><label class="li"><span class="lt"><b>City</b></span><input data-s="city" value="${esc(s.city)}" placeholder="e.g. Elk River, MN" style="background:transparent;text-align:right;color:var(--mute);max-width:55%;padding:0"></label><label class="li"><span class="lt"><b>It's a Planet Fitness</b><small>Uses Planet Fitness machine names and tutorials</small></span><input type="checkbox" class="tog" data-s="pf" ${s.pf?"checked":""}></label>
-   ${s.gym||s.city?`<a class="li" href="https://maps.apple.com/?q=${encodeURIComponent((s.gym||"")+" "+(s.city||""))}"><span class="lt"><b>Open in Maps</b></span><span class="chev">›</span></a>`:""}</div>
+   ${isPFER()?`<a class="li" href="https://maps.apple.com/?q=${encodeURIComponent("Planet Fitness, "+PF_ADDR)}"><span class="lt"><b>Directions</b><small>${PF_ADDR}</small></span><span class="chev">›</span></a><a class="li" href="tel:${PF_TEL}"><span class="lt"><b>Call</b><small>(763) 274-1296</small></span><span class="chev">›</span></a>`:s.gym||s.city?`<a class="li" href="https://maps.apple.com/?q=${encodeURIComponent((s.gym||"")+" "+(s.city||""))}"><span class="lt"><b>Open in Maps</b></span><span class="chev">›</span></a>`:""}</div>
+  ${isPFER()?`<div class="sec">GYM HOURS</div><div class="card" style="padding:4px 18px">${(()=>{const g=gymNow();return`<div class="row"><b>Right now</b><b style="color:${g.open?GRN:ORG}">${g.txt}</b></div>`})()}${hoursList()}<p class="sm mute" style="margin:8px 0 12px">From Google Maps. Holiday hours can differ, so call ahead on holidays.</p></div>`:""}
   ${s.pf?`<div class="card"><h3>Typical Planet Fitness layout</h3><svg class="map" viewBox="0 0 360 200" role="img" aria-label="Typical Planet Fitness layout">
     ${[[8,8,120,64,"Smith machines",1],[136,8,104,64,"Dumbbells",1],[248,8,104,64,"Cables",1],[8,80,160,56,"Strength machines",1],[176,80,96,56,"Leg machines",0],[280,80,72,56,"Abs",0],[8,144,240,48,"Cardio",0],[256,144,96,48,"Entrance",2]].map(([x,y,w,hh,l,t])=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="10" fill="${t===1?"#3A3A3C":t===2?"var(--acc)":"#2C2C2E"}"/><text x="${x+w/2}" y="${y+hh/2+5}" text-anchor="middle" font-size="13" font-weight="600" fill="${t===2?"#000":"#fff"}">${l}</text>`).join("")}
    </svg><p class="sm mute" style="margin:8px 0 0">The usual Planet Fitness setup. Add your own photo of each machine during your first workout.</p></div>`:""}
