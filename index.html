@@ -493,18 +493,19 @@ Object.assign(SESS,{
  fCirc:{name:"Express Circuit",short:"Circuit",target:"Whole body + cardio",ex:["circuit","abCrunch","plank"],cardio:0},
  fSteady:{name:"Long Cardio",short:"Cardio",target:"Heart, fat burn",ex:["incWalk","elliptical","abCrunch"],cardio:0},
  bA:{name:"Full Body A",short:"Body A",target:"Whole body, machines only",ex:["legPress","chestPress","seatedRow","shoulderPress","legCurl","abCrunch"],cardio:10},
+ recov:{name:"Active Recovery",short:"Recovery",target:"Easy cardio, core, mobility",ex:["incWalk","abCrunch","plank"],cardio:0},
  bB:{name:"Full Body B",short:"Body B",target:"Whole body, machines only",ex:["legExt","pulldown","pecDeck","abductor","pushdown","preacher","plank"],cardio:10}
 });
 const PROG={
- muscle:{n:"Build Muscle",d:"Bodybuilding split for size: chest, back, shoulders and arms.",tag:"Muscle",rot:{3:["push","pull","legs"],4:["push","pull","legs","upper"],5:["push","pull","legs","upper","arms"]}},
- toned:{n:"Lean & Toned",d:"Moderate weights, higher reps and cardio finishers. Fit and defined, not bulky.",tag:"Fit",rot:{3:["tLower","tUpper","tFull"],4:["tLower","tUpper","tCardio","tFull"],5:["tLower","tUpper","tCardio","tFull","tLower"]}},
- glutes:{n:"Glutes & Legs",d:"Lower-body focus with hip thrusts and abductors, plus lighter upper days.",tag:"Glutes",rot:{3:["gGlute","gUpper","gQuad"],4:["gGlute","gUpper","gQuad","gFull"],5:["gGlute","gUpper","gQuad","tCardio","gFull"]}},
- strength:{n:"Strength",d:"Heavy compound lifts, low reps, long rest. Get as strong as possible.",tag:"Strong",rot:{3:["sA","sB","sC"],4:["sA","sB","sC","sD"],5:["sA","sC","sB","sD","arms"]}},
- fatloss:{n:"Fat Loss & Cardio",d:"Circuits, intervals and full-body lifting to burn fat and build fitness.",tag:"Cardio",rot:{3:["fFull","fHiit","fCirc"],4:["fFull","fHiit","fCirc","fSteady"],5:["fFull","fHiit","fCirc","fSteady","fFull"]}},
- beginner:{n:"Beginner Full Body",d:"Machines only, easy to learn, full body every time. Best for your first few months.",tag:"New",rot:{3:["bA","bB","bA"],4:["bA","bB","bA","bB"],5:["bA","bB","bA","bB","tCardio"]}}
+ muscle:{n:"Build Muscle",d:"Bodybuilding split for size: chest, back, shoulders and arms.",tag:"Muscle",rot:{3:["push","pull","legs"],4:["push","pull","legs","upper"],5:["push","pull","legs","upper","arms"],6:["push","pull","legs","push","pull","legs"],7:["push","pull","legs","push","pull","legs","recov"]}},
+ toned:{n:"Lean & Toned",d:"Moderate weights, higher reps and cardio finishers. Fit and defined, not bulky.",tag:"Fit",rot:{3:["tLower","tUpper","tFull"],4:["tLower","tUpper","tCardio","tFull"],5:["tLower","tUpper","tCardio","tFull","tLower"],6:["tLower","tUpper","tCardio","tFull","tLower","tUpper"],7:["tLower","tUpper","tCardio","tFull","tLower","tUpper","recov"]}},
+ glutes:{n:"Glutes & Legs",d:"Lower-body focus with hip thrusts and abductors, plus lighter upper days.",tag:"Glutes",rot:{3:["gGlute","gUpper","gQuad"],4:["gGlute","gUpper","gQuad","gFull"],5:["gGlute","gUpper","gQuad","tCardio","gFull"],6:["gGlute","gUpper","gQuad","tCardio","gFull","gGlute"],7:["gGlute","gUpper","gQuad","tCardio","gFull","gGlute","recov"]}},
+ strength:{n:"Strength",d:"Heavy compound lifts, low reps, long rest. Get as strong as possible.",tag:"Strong",rot:{3:["sA","sB","sC"],4:["sA","sB","sC","sD"],5:["sA","sC","sB","sD","arms"],6:["sA","sB","sC","sD","arms","tCardio"],7:["sA","sB","sC","sD","arms","tCardio","recov"]}},
+ fatloss:{n:"Fat Loss & Cardio",d:"Circuits, intervals and full-body lifting to burn fat and build fitness.",tag:"Cardio",rot:{3:["fFull","fHiit","fCirc"],4:["fFull","fHiit","fCirc","fSteady"],5:["fFull","fHiit","fCirc","fSteady","fFull"],6:["fFull","fHiit","fCirc","fSteady","fFull","fHiit"],7:["fFull","fHiit","fCirc","fSteady","fFull","fHiit","recov"]}},
+ beginner:{n:"Beginner Full Body",d:"Machines only, easy to learn, full body every time. Best for your first few months.",tag:"New",rot:{3:["bA","bB","bA"],4:["bA","bB","bA","bB"],5:["bA","bB","bA","bB","tCardio"],6:["bA","bB","bA","bB","tCardio","bA"],7:["bA","bB","bA","bB","tCardio","bA","recov"]}}
 };
 const progOf=()=>PROG[S.settings.prog]?S.settings.prog:"muscle";
-const rotFor=(n,p)=>PROG[p||progOf()].rot[Math.max(3,Math.min(5,n))];
+const rotFor=(n,p)=>PROG[p||progOf()].rot[Math.max(3,Math.min(7,n))];
 function recProg(o){if(o.exp==="new")return"beginner";if(o.now==="heavy")return"fatloss";if(o.goalB==="strong")return"strength";if(o.goalB==="muscular"||o.goalB==="athletic")return"muscle";if(o.goalB==="lean")return o.sex==="f"?"toned":(o.now==="soft"?"fatloss":"muscle");return"muscle"}
 const ROT=new Proxy({},{get:(t,n)=>rotFor(+n)});
 const GROUP={"Adductors":"Legs","Chest":"Chest","Upper chest":"Chest","Lats":"Back","Mid back":"Back","Lower back":"Back","Front delts":"Shoulders","Side delts":"Shoulders","Rear delts":"Shoulders","Biceps":"Biceps","Brachialis":"Biceps","Forearms":"Biceps","Triceps":"Triceps","Abs":"Abs","Obliques":"Abs","Quads":"Legs","Hamstrings":"Legs","Glutes":"Legs","Calves":"Legs"};
@@ -554,8 +555,8 @@ const setSync=t=>{$("#syncnote").textContent=t};
 /* ---------- schedule logic ---------- */
 function template(){
   const order=[1,2,3,4,5,6,0],picks=order.filter(d=>S.settings.days.includes(d));
-  const rot=ROT[Math.max(3,Math.min(5,picks.length))],t={};
-  picks.slice(0,5).forEach((d,i)=>t[d]=rot[i%rot.length]);return t;
+  const rot=ROT[Math.max(3,Math.min(7,picks.length))],t={};
+  picks.slice(0,7).forEach((d,i)=>t[d]=rot[i%rot.length]);return t;
 }
 function sessionFor(k){
   if(S.moves[k])return S.moves[k].s;
@@ -1629,7 +1630,7 @@ document.addEventListener("focusout",ev=>{if(/INPUT|TEXTAREA|SELECT/.test(ev.tar
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixLayout,60)});
 if(window.visualViewport)visualViewport.addEventListener("resize",()=>setTimeout(fixLayout,60));
 /* ---------- update checker ---------- */
-const APP_V="2026.12.1-1";let NEWV=null;
+const APP_V="2026.12.1-2";let NEWV=null;
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
@@ -1660,7 +1661,7 @@ function obPlan(o){
   else if(o.goalB==="lean"){goal=o.now==="skinny"?"lean":"recomp";adj=o.now==="skinny"?200:0}
   else if(o.goalB==="athletic"){goal="lean";adj=o.now==="skinny"?300:250}
   else{goal="lean";adj=o.now==="skinny"?400:350}
-  const act={3:1.45,4:1.5,5:1.55}[Math.max(3,Math.min(5,o.days.length))];
+  const act={3:1.45,4:1.5,5:1.55,6:1.6,7:1.65}[Math.max(3,Math.min(7,o.days.length))];
   return{goal,adj,protF,act}}
 function obValid(){const o=OB;switch(o.step){case 1:return o.age>=13&&o.age<=90&&o.ft>=4&&o.ft<=7&&o.inch>=0&&o.inch<12&&o.lb>=80&&o.lb<=450;case 2:return!!o.now;case 3:return!!o.goalB;case 4:return!!o.prog;case 6:return o.days.length>=3&&!!o.exp;default:return true}}
 function renderOB(){
@@ -1684,7 +1685,7 @@ function renderOB(){
     h=`<div class="obq">Anything to focus on?</div><p class="obs">Pick as many as you like. These muscles get an extra set each time you train them.</p>
     <div class="fchips">${FOCUS.map(([n])=>`<button data-act="obfocus" data-v="${n}" class="${o.focus.includes(n)?"on":""}">${n}</button>`).join("")}</div>
     <div class="card body" style="padding:10px 30px">${bodyMap(mus,[])}</div>`}
-  if(o.step===6)h=`<div class="obq">How do you want to train?</div><p class="obs">Pick 3–5 days. You can change this anytime.</p>
+  if(o.step===6)h=`<div class="obq">How do you want to train?</div><p class="obs">Pick 3 to 7 days. 4–5 is the sweet spot for most people. You can change this anytime.</p>
     <div class="days" style="margin-bottom:14px">${[1,2,3,4,5,6,0].map(d=>`<button data-act="obday" data-d="${d}" class="${o.days.includes(d)?"on":""}">${WD[d].slice(0,2)}</button>`).join("")}</div>
     <p class="sm mute" style="margin:-6px 4px 16px">${o.days.length} days of ${PROG[o.prog||"muscle"].n}: ${rotFor(o.days.length,o.prog||"muscle").map(x=>SESS[x].short).join(" → ")}</p>
     <label class="fld"><span>Usual workout time</span><input id="ob-start" type="time" value="${esc(o.start)}"></label>
@@ -1703,7 +1704,7 @@ function renderOB(){
     <button class="opt ${o.trackFood?"on":""}" data-act="obset" data-k="trackFood" data-v="1"><span><b>Yes, track my food</b><small>Calories and protein rings, 500+ restaurant meals, label scanner</small></span></button>
     <button class="opt ${o.trackFood?"":"on"}" data-act="obset" data-k="trackFood" data-v="0"><span><b>No, just workouts</b><small>Hides the Food tab. Turn it on later in You.</small></span></button>`;
   if(o.step===8){const pl=obPlan(o),tmp={...S.settings,sex:o.sex,age:o.age,ft:o.ft,inch:o.inch,lb:o.lb,...pl},keep=S.settings;S.settings=tmp;const T=targets();S.settings=keep;
-    const pace=pl.adj*7/3500,gb=GOALB[o.goalB],n=Math.max(3,Math.min(5,o.days.length));
+    const pace=pl.adj*7/3500,gb=GOALB[o.goalB],n=Math.max(3,Math.min(7,o.days.length));
     h=`<div class="obq">${o.name?esc(o.name.split(" ")[0])+", here's":"Here's"} your plan</div><p class="obs">${gb.l}${o.focus.length?" · extra work on "+o.focus.join(", ").toLowerCase():""}.</p>
     <div class="card"><div class="act">${ring3([{p:1,c:RED},{p:1,c:GRN},{p:1,c:CYN}],120,13,3)}<div class="leg"><div><span style="color:${RED}">Daily calories</span><b>${T.kcal.toLocaleString()}</b></div><div><span style="color:${GRN}">Protein</span><b>${T.prot}<small style="color:${GRN}">G</small></b></div><div><span style="color:${CYN}">Workouts</span><b>${n}<small style="color:${CYN}">/WEEK</small></b></div></div></div></div>
     <div class="res"><div class="tile"><span style="color:${CYN}">Carbs</span><b>${T.carb}<small> g</small></b></div><div class="tile"><span style="color:${ORG}">Fat</span><b>${T.fat}<small> g</small></b></div>
@@ -1787,11 +1788,11 @@ function renderHistory(){
 
 /* ---------- profile ---------- */
 function renderProfile(){
-  const s=S.settings,order=[1,2,3,4,5,6,0],n=Math.max(3,Math.min(5,s.days.length));
+  const s=S.settings,order=[1,2,3,4,5,6,0],n=Math.max(3,Math.min(7,s.days.length));
   const tg=(k,l)=>`<label class="row"><span>${l}</span><input type="checkbox" class="tog" data-s="${k}" ${s[k]?"checked":""}></label>`;
   $("#v-profile").innerHTML=`<div class="top"><div><div class="eyebrow">Settings</div><h1>You</h1></div></div>
   <div class="sec">TRAINING DAYS</div><div class="card"><div class="days">${order.map(d=>`<button data-act="day" data-d="${d}" class="${s.days.includes(d)?"on":""}">${WD[d].slice(0,2)}</button>`).join("")}</div>
-   <p class="sm mute" style="margin:0">${ROT[n].map(x=>SESS[x].name).join(" → ")}</p>
+   <p class="sm mute" style="margin:0">${ROT[n].map(x=>SESS[x].name).join(" → ")}</p>${n>=6?`<p class="sm" style="margin:6px 0 0;color:var(--org)">${n===7?"Every day: one day is a light Active Recovery session so your muscles still get time to grow.":"6 days: each muscle gets trained twice a week. Sleep and protein matter even more now."}</p>`:""}
    <label class="row"><span>Program</span><select data-s="prog">${Object.entries(PROG).map(([k,v])=>`<option value="${k}" ${progOf()===k?"selected":""}>${v.n}</option>`).join("")}</select></label>
    <p class="sm mute" style="margin:0 0 6px">${esc(PROG[progOf()].d)}</p>
    <label class="row"><span>Usual start time</span><input type="time" data-s="start" value="${esc(s.start)}"></label>
@@ -1915,7 +1916,7 @@ document.addEventListener("click",async ev=>{
    case"undoskip":{const d=S.days[TODAY];d.status="open";delete d.reason;for(const k in S.moves)if(S.moves[k].from===TODAY)delete S.moves[k];save(TODAY);save();render();break}
    case"anyway":openAnyway();break;
    case"pickanyway":{const s=b.dataset.s;S.moves[TODAY]={s,from:TODAY};ensureDay(TODAY,s).session=s;save(TODAY);save();closeSheet();render();break}
-   case"day":{const d=+b.dataset.d,s=S.settings;if(s.days.includes(d)){if(s.days.length>3)s.days=s.days.filter(x=>x!==d)}else if(s.days.length<5)s.days=[...s.days,d];save();render();break}
+   case"day":{const d=+b.dataset.d,s=S.settings;if(s.days.includes(d)){if(s.days.length>3)s.days=s.days.filter(x=>x!==d)}else s.days=[...s.days,d];save();render();break}
    case"doupdate":location.replace(location.pathname+"?v="+encodeURIComponent(NEWV||Date.now())+location.hash);break;
    case"updlater":$("#updToast").classList.remove("show");break;
    case"checkupd":{const bt=b;bt.textContent="Checking…";await checkUpdate();bt.textContent=NEWV?"Update found — see banner":"You\u2019re up to date";break}
@@ -1924,7 +1925,7 @@ document.addEventListener("click",async ev=>{
    case"obskip":S.onboarded=true;save();closeOB();render();break;
    case"obset":{obRead();const k=b.dataset.k,v=b.dataset.v;OB[k]=k==="pf"||k==="cardio"||k==="trackFood"?v==="1":v;renderOB();break}
    case"obfocus":{obRead();const v=b.dataset.v;OB.focus=OB.focus.includes(v)?OB.focus.filter(x=>x!==v):[...OB.focus,v];renderOB();break}
-   case"obday":{obRead();const d=+b.dataset.d;if(OB.days.includes(d))OB.days=OB.days.filter(x=>x!==d);else if(OB.days.length<5)OB.days=[...OB.days,d];else toast("5 days max — rest days build muscle too");renderOB();break}
+   case"obday":{obRead();const d=+b.dataset.d;if(OB.days.includes(d))OB.days=OB.days.filter(x=>x!==d);else OB.days=[...OB.days,d];renderOB();break}
    case"redoob":openOB();break;
    case"share":{const url=SHARE_URL;try{if(navigator.share){await navigator.share({title:"Lift Plan",text:"Free workout + food tracker. It builds your own plan.",url});break}}catch(x){if(x&&x.name==="AbortError")break}
      try{await navigator.clipboard.writeText(url);toast("Link copied — send it to your friends")}catch(x){toast("Share this link: "+url)}break}
